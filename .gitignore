@@ -20,9 +20,6 @@ _codex_output/
 *.pem
 .env
 
-# Large audio assets (add your own locally)
-new-my_type/**/audio.ogg
-*.ogg
 *.wav
 *.mp3
 *.flac
