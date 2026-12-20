@@ -26,6 +26,7 @@ import zipfile
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 LANES = 4
+MAX_DIFFS = 5
 BG_SIZE = (1280, 720)
 AUDIO_BITRATE_Q = "3"  # libvorbis -q:a 3 ≈ 112kbps
 IMG_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
@@ -380,13 +381,11 @@ def process_work_dir(work_dir: str, out_dir: str, fallback_id: str, fallback_tit
         except Exception as e:
             print("    parse fail", os.path.basename(p), e)
             continue
-        # 只接受 4K mania (Mode 3, CS≈4)
-        if meta["mode"] not in (0, 3):
+        # 只接受 4K mania (Mode 3, CS≈4)；其他键型无法在 4 轨游玩
+        if meta["mode"] != 3:
             continue
-        if int(round(meta["cs"])) != LANES and meta["mode"] == 3:
-            # 非 4 列的 mania 谱面跳过 (除非全是 4)
-            if meta["cs"] > 4.5:
-                continue
+        if abs(float(meta["cs"]) - float(LANES)) > 0.35:
+            continue
         if not notes:
             continue
         parsed.append((p, meta, tps, notes, bg_files))
@@ -435,7 +434,17 @@ def process_work_dir(work_dir: str, out_dir: str, fallback_id: str, fallback_tit
     bg.save(os.path.join(song_out, "bg.jpg"), quality=88, optimize=True)
     make_fever(bg).save(os.path.join(song_out, "bg_fever.jpg"), quality=86, optimize=True)
 
-    # ---------- 谱面 ----------
+    # ---------- 谱面：按难度从易到难排序，最多保留 5 个 ----------
+    def _difficulty_key(item):
+        _p, m, _tps, ns, _bg = item
+        last = max(float(n["end_time"]) for n in ns)
+        dur = max(duration if duration > 0 else last, 1.0)
+        density = len(ns) / dur
+        return (round(float(m["od"]) + min(2.2, density * 0.16), 3), len(ns))
+
+    parsed.sort(key=_difficulty_key)
+    parsed = parsed[:MAX_DIFFS]
+
     diffs = []
     used_names = set()
     for p, meta, tps, notes, _bg in parsed:
@@ -507,7 +516,8 @@ def main():
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
-    entries = {}
+    entries = {}      # set_id -> entry（同一曲目只保留一份，osz 优先于 origin）
+    priorities = {}
     failed = []
 
     if args.origin_dir and os.path.isdir(args.origin_dir):
@@ -520,7 +530,8 @@ def main():
             # origin 文件夹名本身就是最终 folder 名
             e = process_work_dir(p, args.out_dir, sid, folder_hint=sanitize(fn, 90))
             if e:
-                entries[e["folder"]] = e
+                entries[sid] = e
+                priorities[sid] = 1
             else:
                 failed.append(fn)
 
@@ -529,11 +540,24 @@ def main():
         files = sorted(f for f in os.listdir(args.osz_dir) if f.lower().endswith(".osz"))
         for i, fn in enumerate(files, 1):
             print(f"[{i}/{len(files)}] {fn}")
+            sid = set_id_from_name(fn)
+            if priorities.get(sid, 0) >= 2:
+                print("    (duplicate set id, skip)", sid)
+                continue
             e = process_osz(os.path.join(args.osz_dir, fn), args.out_dir)
             if e:
-                entries[e["folder"]] = e
+                entries[sid] = e
+                priorities[sid] = 2
             else:
                 failed.append(fn)
+
+    # 清理旧版本残留（同 set id 但 folder 名不同的重复目录）
+    valid_folders = {e["folder"] for e in entries.values()}
+    for d in os.listdir(args.out_dir):
+        full = os.path.join(args.out_dir, d)
+        if os.path.isdir(full) and d not in valid_folders:
+            print("  remove stale folder:", d)
+            shutil.rmtree(full, ignore_errors=True)
 
     manifest = sorted(entries.values(), key=lambda s: s["title"].lower())
     with open(os.path.join(args.out_dir, "manifest.json"), "w", encoding="utf-8") as f:

@@ -17,7 +17,7 @@ const HIT_OFFSET := 112.0
 const LEAD_IN := 3.0
 const PPS_PER_SV := 100.0
 const FLICK_DISTANCE := 64.0
-const TOP_TAPER := 0.30
+const TOP_TAPER := 0.24
 const NOTE_SCENE := "res://Note.tscn"
 
 const HIT_WINDOW := 0.20
@@ -31,26 +31,34 @@ const MULT_X3 := 25
 const MULT_X4 := 40
 const FINISH_TAIL := 2.5
 const LANE_HYST := 0.14          # 滑轨换轨滞回（占轨道宽度的比例）
-const PAD_SIZE_RATIO := 1.06
+const PAD_SIZE_RATIO := 1.05
+const LANE_STRIPES := 3                 # 原版轨道纹理算法：每轨 3 条竖向色带（黑/白/黑）
+const LANE_STRIPE_SPAN := 0.25
+const LANE_STRIPE_COLORS := [
+	Color(0.0, 0.0, 0.0, 0.85),
+	Color(1.0, 1.0, 1.0, 0.72),
+	Color(0.0, 0.0, 0.0, 0.85),
+]
 
 const MOUSE_POINTER := 1000
 const KEY_POINTER_BASE := 2000
 const AUTO_POINTER := -2
 
+# 原始工程里的黑胶+火焰音符贴图（5 色随机 + 爆气金色）
 const NOTE_TEX_FILES := [
-	"res://assets/notes/note_0.png",
-	"res://assets/notes/note_1.png",
-	"res://assets/notes/note_2.png",
-	"res://assets/notes/note_3.png",
+	"res://assets/orig/notes/note_blue.png",
+	"res://assets/orig/notes/note_green.png",
+	"res://assets/orig/notes/note_orange.png",
+	"res://assets/orig/notes/note_purple.png",
+	"res://assets/orig/notes/note_red.png",
 ]
-const NOTE_TEX_FEVER := "res://assets/notes/note_fever.png"
-const PAD_TEX_IDLE := "res://assets/pads/pad_idle.png"
-const PAD_TEX_PRESS := "res://assets/pads/pad_press.png"
+const NOTE_TEX_FEVER := "res://assets/orig/notes/note_yellow.png"
+const PAD_TEX_IDLE := "res://assets/orig/pads/pad_idle.png"
+const PAD_TEX_PRESS := "res://assets/orig/pads/pad_press.png"
 const FLAME_TEX := "res://assets/fx/flame_%d.png"
 const GLOW_TEX := "res://assets/fx/glow.png"
-const TOP_RING_TEX := "res://assets/ui/top_ring.png"
 const FONT_BOLD := "res://assets/fonts/NotoSansSC-Bold.otf"
-const DEFAULT_BG := "res://assets/ui/home_bg.jpg"
+const DEFAULT_BG := "res://assets/orig/backgrounds/game_bg.jpg"
 
 const LANE_COLORS := [
 	Color("#ff4d6d"),
@@ -98,7 +106,7 @@ var _fever_active := false
 var _fever_mix := 0.0
 
 var scroll_speed_multiplier := 6.0
-var track_width_ratio := 0.72
+var track_width_ratio := 0.60
 var audio_offset := 0.0
 var _current_speed := 6.0
 var _auto := false
@@ -135,11 +143,9 @@ var _glow_tex: Texture2D
 var _note_scene: PackedScene
 var _note_pool: Array = []
 var _pads: Array = []
-var _lane_polys: Array = []
-var _lane_dividers: Array = []
+var _lane_stripes: Array = []
 var _hit_line: ColorRect
 var _hit_line_glow: ColorRect
-var _top_ring: Sprite2D
 var _all_tails: Array = []
 var _tail_pool: Array = []
 var _flames: Array = []
@@ -151,9 +157,9 @@ var _glows: Array = []
 var _glow_age: Array = []
 var _glow_lane: Array = []
 var _glow_life := 0.26
-var _pops: Array = []
-var _pop_life: Array = []
-var _pop_lane: Array = []
+var _center_pop: Label
+var _center_pop_life := 0.0
+var _center_pop_max := 0.58
 var _miss_flash := 0.0
 var _hit_flash := 0.0
 var _hit_flash_lane := 0
@@ -215,9 +221,10 @@ func _ready() -> void:
 	_load_textures()
 	_prewarm_notes(64)
 	# 显式 z 分层：轨道 0 / 音符 2 / 特效 4 / HUD 10 / 面板 20
-	_lane_layer.z_index = 0
-	_note_layer.z_index = 2
-	_effect_layer.z_index = 4
+	# 背景 0..3（BgFill/Background/FeverBackground/Tint），轨道 4 / 音符 6 / 特效 8 / HUD 10 / 面板 20
+	_lane_layer.z_index = 4
+	_note_layer.z_index = 6
+	_effect_layer.z_index = 8
 	_hud.z_index = 10
 	_build_lanes()
 	_build_effects()
@@ -317,6 +324,7 @@ func _load_chart(path: String) -> void:
 		_notes.append({
 			"t": t, "lane": lane, "hold": hold, "end_t": t + hold,
 			"state": 0, "dt": 0.0, "node": null, "tail": null, "hold_owner": -1,
+			"tex": randi() % 5,
 		})
 		_last_note_end = maxf(_last_note_end, t + hold)
 	_notes.sort_custom(func(a, b): return a["t"] < b["t"])
@@ -397,51 +405,40 @@ func _vibrate(ms: int) -> void:
 #  轨道 / 特效 / HUD 构建
 # ============================================================================
 func _build_lanes() -> void:
+	# 原版轨道算法：4 轨 × 3 条竖向色带（黑 85% / 白 72% / 黑 85%），色带只占轨道宽度的 25%
 	for i in range(LANES):
-		var poly := Polygon2D.new()
-		poly.name = "LanePoly%d" % i
-		poly.color = Color(0.02, 0.025, 0.05, 0.80)
-		poly.antialiased = true
-		poly.z_index = 0
-		_lane_layer.add_child(poly)
-		_lane_polys.append(poly)
-	for i in range(LANES + 1):
-		var line := Line2D.new()
-		line.name = "Divider%d" % i
-		line.width = 2.0 if i > 0 and i < LANES else 3.0
-		line.default_color = Color(1, 1, 1, 0.34 if i > 0 and i < LANES else 0.55)
-		line.antialiased = true
-		line.z_index = 1
-		_lane_layer.add_child(line)
-		_lane_dividers.append(line)
+		for si in range(LANE_STRIPES):
+			var stripe := Polygon2D.new()
+			stripe.name = "Lane%dStripe%d" % [i, si]
+			stripe.color = LANE_STRIPE_COLORS[si]
+			stripe.antialiased = true
+			stripe.z_index = -100
+			_lane_layer.add_child(stripe)
+			_lane_stripes.append(stripe)
+
+	# 原版判定盘贴图（白环+黑环），用轨道色调制白色部分
+	for i in range(LANES):
+		var pad := Sprite2D.new()
+		pad.name = "Pad%d" % i
+		pad.texture = _pad_idle
+		pad.modulate = LANE_COLORS[i]
+		pad.z_index = 0
+		_lane_layer.add_child(pad)
+		_pads.append(pad)
 
 	_hit_line_glow = ColorRect.new()
 	_hit_line_glow.name = "HitGlow"
 	_hit_line_glow.color = Color(1, 1, 1, 0.0)
 	_hit_line_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line_glow.z_index = 2
+	_hit_line_glow.z_index = 1
 	_lane_layer.add_child(_hit_line_glow)
 
 	_hit_line = ColorRect.new()
 	_hit_line.name = "HitLine"
-	_hit_line.color = Color(0.85, 0.95, 1.0, 0.45)
+	_hit_line.color = Color(1, 1, 1, 0.16)
 	_hit_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line.z_index = 2
+	_hit_line.z_index = 1
 	_lane_layer.add_child(_hit_line)
-
-	for i in range(LANES):
-		var pad := Sprite2D.new()
-		pad.name = "Pad%d" % i
-		pad.texture = _pad_idle
-		pad.z_index = 2
-		_lane_layer.add_child(pad)
-		_pads.append(pad)
-
-	_top_ring = Sprite2D.new()
-	_top_ring.name = "TopRing"
-	_top_ring.texture = load(TOP_RING_TEX)
-	_top_ring.z_index = 3
-	_lane_layer.add_child(_top_ring)
 
 
 func _build_effects() -> void:
@@ -525,14 +522,10 @@ func _build_hud() -> void:
 	_countdown_label = _mk_label("", 150, Color("#ffffff"), 22)
 	_hud.add_child(_countdown_label)
 
-	# 飘字池
-	for i in 12:
-		var p := _mk_label("", 30, Color.WHITE, 8)
-		p.visible = false
-		_hud.add_child(p)
-		_pops.append(p)
-		_pop_life.append(0.0)
-		_pop_lane.append(0)
+	# 判定字：全屏只有一个，居中显示，每次打击原地刷新（PERFECT / GREAT / GOOD / MISS）
+	_center_pop = _mk_label("", 64, Color.WHITE, 14)
+	_center_pop.visible = false
+	_hud.add_child(_center_pop)
 
 	_title_label = _mk_label("", 16, Color("#9fb3d1"), 4)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -567,31 +560,35 @@ func _build_hud() -> void:
 	_hud.add_child(_pause_btn)
 
 
+func _ui_sbox(tex_name: String, m: int = 28, tint: Color = Color(1, 1, 1, 1)) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://assets/ui/" + tex_name)
+	sb.texture_margin_left = float(m)
+	sb.texture_margin_right = float(m)
+	sb.texture_margin_top = float(m)
+	sb.texture_margin_bottom = float(m)
+	sb.content_margin_left = float(m)
+	sb.content_margin_right = float(m)
+	sb.content_margin_top = float(m)
+	sb.content_margin_bottom = float(m)
+	sb.modulate_color = tint
+	return sb
+
+
 func _neon_button(text_value: String, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text_value
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(380, 68)
+	b.custom_minimum_size = Vector2(380, 64)
 	b.add_theme_font_override("font", _bold)
-	b.add_theme_font_size_override("font_size", 26)
-	b.add_theme_color_override("font_color", Color("#f2fbff"))
+	b.add_theme_font_size_override("font_size", 25)
+	b.add_theme_color_override("font_color", Color("#f2f9ff"))
 	b.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	b.add_theme_color_override("font_pressed_color", Color("#9fe6ff"))
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.06, 0.16, 0.32, 0.86) if primary else Color(0.04, 0.08, 0.18, 0.80)
-	sb.set_corner_radius_all(34)
-	sb.set_border_width_all(2)
-	sb.border_color = Color(0.35, 0.82, 1.0, 0.95) if primary else Color(0.35, 0.62, 0.9, 0.55)
-	sb.shadow_color = Color(0.2, 0.7, 1.0, 0.28)
-	sb.shadow_size = 10 if primary else 4
-	var sbh := sb.duplicate()
-	sbh.bg_color = Color(0.10, 0.26, 0.46, 0.94)
-	sbh.border_color = Color(0.55, 0.9, 1.0, 1.0)
-	var sbp := sb.duplicate()
-	sbp.bg_color = Color(0.03, 0.07, 0.15, 0.92)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sbh)
-	b.add_theme_stylebox_override("pressed", sbp)
+	b.add_theme_color_override("font_pressed_color", Color("#bfeaff"))
+	var key := "cyan" if primary else "steel"
+	b.add_theme_stylebox_override("normal", _ui_sbox("btn_%s_normal.png" % key, 26))
+	b.add_theme_stylebox_override("hover", _ui_sbox("btn_%s_hover.png" % key, 26))
+	b.add_theme_stylebox_override("pressed", _ui_sbox("btn_%s_pressed.png" % key, 26))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	return b
 
@@ -614,12 +611,15 @@ func _build_pause_panel() -> void:
 	_pause_panel.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var pcard := PanelContainer.new()
+	pcard.add_theme_stylebox_override("panel", _ui_sbox("panel.png", 38))
+	center.add_child(pcard)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 14)
-	center.add_child(col)
+	col.add_theme_constant_override("separation", 10)
+	pcard.add_child(col)
 
-	var title := _mk_label("暂停", 56, Color("#e8f7ff"), 14)
+	var title := _mk_label("暂停", 52, Color("#e8f7ff"), 12)
 	col.add_child(title)
 	var sub := _mk_label("音乐已暂停，休息一下～", 20, Color("#8fb4d8"), 4)
 	sub.name = "PauseSub"
@@ -688,22 +688,25 @@ func _build_result_panel() -> void:
 	_result_panel.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	var rcard := PanelContainer.new()
+	rcard.add_theme_stylebox_override("panel", _ui_sbox("panel.png", 34))
+	center.add_child(rcard)
 	var col := VBoxContainer.new()
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
-	col.add_theme_constant_override("separation", 8)
-	center.add_child(col)
+	col.add_theme_constant_override("separation", 4)
+	rcard.add_child(col)
 
-	_res_title = _mk_label("演奏结算", 26, Color("#8fd8ff"), 6)
+	_res_title = _mk_label("演奏结算", 24, Color("#8fd8ff"), 6)
 	col.add_child(_res_title)
-	_res_grade = _mk_label("S", 128, Color("#ffd75e"), 20)
+	_res_grade = _mk_label("S", 112, Color("#ffd75e"), 18)
 	col.add_child(_res_grade)
 	_res_new = _mk_label("", 22, Color("#ff7fb5"), 6)
 	col.add_child(_res_new)
-	_res_score = _mk_label("0000000", 50, Color("#ffffff"), 12)
+	_res_score = _mk_label("0000000", 46, Color("#ffffff"), 12)
 	col.add_child(_res_score)
-	_res_stats = _mk_label("", 24, Color("#b9d8f5"), 6)
+	_res_stats = _mk_label("", 22, Color("#b9d8f5"), 6)
 	col.add_child(_res_stats)
-	_res_counts = _mk_label("", 22, Color("#d7e9ff"), 5)
+	_res_counts = _mk_label("", 20, Color("#d7e9ff"), 5)
 	col.add_child(_res_counts)
 
 	var row := HBoxContainer.new()
@@ -770,8 +773,6 @@ func _apply_layout() -> void:
 		var t: Texture2D = _pads[i].texture
 		if t != null:
 			_pads[i].scale = Vector2.ONE * (pad_d / float(t.get_width()))
-		if _lane_polys.size() > i:
-			_lane_polys[i].color = Color(0.015 + 0.01 * i, 0.02, 0.045, 0.82)
 
 	# --- HUD 位置 ---
 	_score_cap.position = Vector2(_px(26), _px(10))
@@ -839,6 +840,13 @@ func _apply_layout() -> void:
 	_hint_label.offset_top = size.y - _px(28)
 	_hint_label.offset_bottom = size.y - _px(6)
 
+	_center_pop.offset_left = 0
+	_center_pop.offset_right = size.x
+	_center_pop.offset_top = size.y * 0.40
+	_center_pop.offset_bottom = size.y * 0.40 + _px(120.0)
+	_center_pop.add_theme_font_size_override("font_size", int(_px(64.0)))
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(52.0))
+
 	var e := _px(26.0)
 	_miss_edges[0].position = Vector2(0, 0)
 	_miss_edges[0].size = Vector2(size.x, e)
@@ -851,42 +859,37 @@ func _apply_layout() -> void:
 
 
 func _update_track_geometry() -> void:
-	if _lane_polys.is_empty():
+	if _lane_stripes.is_empty():
 		return
 	var h := size.y
-	var top := _track_width_at(0.0)
 	var bottom := _track_width_at(h)
-	var tleft := size.x * 0.5 - top * 0.5
+	var top := _track_width_at(0.0)
 	var bleft := size.x * 0.5 - bottom * 0.5
+	var tleft := size.x * 0.5 - top * 0.5
 	for i in range(LANES):
-		var a := float(i) / float(LANES)
-		var b := float(i + 1) / float(LANES)
-		_lane_polys[i].polygon = PackedVector2Array([
-			Vector2(tleft + top * a, 0.0),
-			Vector2(tleft + top * b, 0.0),
-			Vector2(bleft + bottom * b, h),
-			Vector2(bleft + bottom * a, h),
-		])
-	for i in range(LANES + 1):
-		var f := float(i) / float(LANES)
-		_lane_dividers[i].points = PackedVector2Array([
-			Vector2(tleft + top * f, 0.0),
-			Vector2(bleft + bottom * f, h),
-		])
+		var lane_t0 := float(i) / float(LANES)
+		var lane_t1 := float(i + 1) / float(LANES)
+		var center_t := (lane_t0 + lane_t1) * 0.5
+		var half_t := (lane_t1 - lane_t0) * LANE_STRIPE_SPAN * 0.5
+		var step_t := half_t * 2.0 / float(LANE_STRIPES)
+		for si in range(LANE_STRIPES):
+			var a := center_t - half_t + step_t * float(si)
+			var b := a + step_t
+			var poly: Polygon2D = _lane_stripes[i * LANE_STRIPES + si]
+			poly.polygon = PackedVector2Array([
+				Vector2(tleft + top * a, 0.0),
+				Vector2(tleft + top * b, 0.0),
+				Vector2(bleft + bottom * b, h),
+				Vector2(bleft + bottom * a, h),
+			])
 	var hy := _hit_y()
 	var w_hy := _track_width_at(hy)
-	_hit_line.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(1.5))
-	_hit_line.size = Vector2(w_hy, _px(3.0))
+	_hit_line.position = Vector2(0.0, hy - _px(2.0))
+	_hit_line.size = Vector2(size.x, _px(4.0))
 	_hit_line_glow.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(9.0))
 	_hit_line_glow.size = Vector2(w_hy, _px(18.0))
 	for i in _pads.size():
 		_pads[i].position = _lane_point(hy, i)
-	if _top_ring != null:
-		var ring_w := maxf(top * 2.15, _px(280.0))
-		var tex_w := float(_top_ring.texture.get_width()) if _top_ring.texture != null else 1024.0
-		var sc := ring_w / tex_w
-		_top_ring.scale = Vector2(sc, sc * 0.72)
-		_top_ring.position = Vector2(size.x * 0.5, _px(8.0))
 
 
 func _lane_at_x(x: float) -> int:
@@ -1269,7 +1272,7 @@ func _judge(n, adt: float) -> void:
 	_vibrate(12)
 	_spawn_glow(lane, col)
 	_spawn_flame(lane)
-	_show_popup(g, lane, col)
+	_show_popup(g, col)
 	_refresh_fever()
 
 
@@ -1279,7 +1282,7 @@ func _miss(n) -> void:
 	_counts["MISS"] = int(_counts["MISS"]) + 1
 	_combo = 0
 	_miss_flash = 1.0
-	_show_popup("MISS", int(n["lane"]), GRADE_COLORS["MISS"])
+	_show_popup("MISS", GRADE_COLORS["MISS"])
 	_update_accuracy()
 	_refresh_fever()
 
@@ -1292,7 +1295,7 @@ func _break_hold(n) -> void:
 	_counts["MISS"] = int(_counts["MISS"]) + 1
 	_combo = 0
 	_miss_flash = 1.0
-	_show_popup("MISS", int(n["lane"]), GRADE_COLORS["MISS"])
+	_show_popup("MISS", GRADE_COLORS["MISS"])
 	_update_accuracy()
 	_refresh_fever()
 
@@ -1308,7 +1311,7 @@ func _finish_hold_success(n, flicked: bool = false) -> void:
 	_spawn_glow(lane, Color("#8ef7c6"))
 	_spawn_flame(lane)
 	if flicked:
-		_show_popup("PERFECT", lane, GRADE_COLORS["PERFECT"])
+		_show_popup("PERFECT", GRADE_COLORS["PERFECT"])
 
 
 func _update_accuracy() -> void:
@@ -1337,7 +1340,7 @@ func _texture_for(n) -> Texture2D:
 		return _note_fever_tex
 	if _note_tex.is_empty():
 		return null
-	return _note_tex[int(n["lane"]) % _note_tex.size()]
+	return _note_tex[int(n.get("tex", 0)) % _note_tex.size()]
 
 
 # ============================================================================
@@ -1490,7 +1493,8 @@ func _update_pads() -> void:
 		var fl: float = _flash[i]
 		var base := pad_d / maxf(1.0, float(_pads[i].texture.get_width())) if _pads[i].texture != null else 0.1
 		_pads[i].scale = Vector2.ONE * base * (1.0 + 0.07 * fl)
-		_pads[i].modulate = Color(1, 1, 1, 1)
+		# 原版判定盘：轨道色调制白色环，按下时提亮
+		_pads[i].modulate = LANE_COLORS[i].darkened(0.08).lightened(0.30 * fl)
 	# 判定线闪光
 	if _hit_line_glow != null:
 		var c: Color = LANE_COLORS[_hit_flash_lane]
@@ -1514,7 +1518,7 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	_flame_scale[idx] = pad_d * (1.18 if _fever_active else 0.98) / 256.0
+	_flame_scale[idx] = pad_d * (1.05 if _fever_active else 0.86) / 256.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = (randi() % 2) == 0
@@ -1537,22 +1541,16 @@ func _spawn_glow(lane: int, color: Color) -> void:
 	s.visible = true
 
 
-func _show_popup(text_value: String, lane: int, color: Color) -> void:
-	var idx := -1
-	for i in _pops.size():
-		if _pop_life[i] <= 0.0:
-			idx = i
-			break
-	if idx < 0:
-		idx = 0
-	var l: Label = _pops[idx]
-	l.text = text_value
-	l.add_theme_color_override("font_color", color)
-	l.visible = true
-	_pop_life[idx] = 0.50
-	_pop_lane[idx] = lane
-	l.modulate.a = 1.0
-	l.add_theme_font_size_override("font_size", int(_px(30)))
+func _show_popup(text_value: String, color: Color) -> void:
+	# 居中的单个判定字：每次命中直接刷新文字/颜色/生命，不按轨道分裂
+	if _center_pop == null:
+		return
+	_center_pop.text = text_value
+	_center_pop.add_theme_color_override("font_color", color)
+	_center_pop.visible = true
+	_center_pop.modulate.a = 1.0
+	_center_pop_life = _center_pop_max
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(52.0))
 
 
 func _update_effects(delta: float) -> void:
@@ -1592,21 +1590,17 @@ func _update_effects(delta: float) -> void:
 		var base := pad_d * lerpf(1.0, 2.5, t) / 256.0
 		g.scale = Vector2(base, base)
 		g.modulate.a = 0.85 * (1.0 - t)
-	# 飘字
-	for i in _pops.size():
-		if _pop_life[i] <= 0.0:
-			continue
-		_pop_life[i] = float(_pop_life[i]) - delta
-		var l: Label = _pops[i]
-		if _pop_life[i] <= 0.0:
-			l.visible = false
-			continue
-		var lt: float = 1.0 - float(_pop_life[i]) / 0.50
-		var lane2: int = _pop_lane[i]
-		var c := _lane_point(_hit_y() - _px(110.0 + 46.0 * lt), lane2)
-		l.size = Vector2(_px(240.0), _px(44.0))
-		l.position = Vector2(c.x - _px(120.0), c.y)
-		l.modulate.a = clampf(1.0 - (lt - 0.55) / 0.45, 0.0, 1.0)
+	# 居中判定字：弹出放大 -> 回落 -> 末尾淡出
+	if _center_pop != null and _center_pop_life > 0.0:
+		_center_pop_life -= delta
+		if _center_pop_life <= 0.0:
+			_center_pop.visible = false
+		else:
+			var lt: float = 1.0 - _center_pop_life / _center_pop_max
+			var sc: float = 1.0 + 0.30 * maxf(0.0, 1.0 - lt * 5.0)
+			_center_pop.scale = Vector2(sc, sc)
+			_center_pop.modulate.a = clampf(1.0 - (lt - 0.62) / 0.38, 0.0, 1.0)
+			_center_pop.position.y = size.y * 0.40 - _px(14.0) * lt
 
 
 func _update_hud() -> void:
@@ -1634,7 +1628,7 @@ func _update_hud() -> void:
 	# 爆气背景淡入淡出
 	_fever_mix = move_toward(_fever_mix, 1.0 if _fever_active else 0.0, get_physics_process_delta_time() * 3.0)
 	_fever_bg.modulate = Color(1, 1, 1, _fever_mix)
-	_tint.color = Color(0.02, 0.03, 0.08, lerpf(0.42, 0.16, _fever_mix))
+	_tint.color = Color(0.012, 0.018, 0.04, lerpf(0.56, 0.24, _fever_mix))
 	_fever_banner.visible = _fever_active
 	if _fever_active:
 		_fever_banner.modulate.a = 0.75 + 0.25 * sin(float(Time.get_ticks_msec()) * 0.012)
@@ -1761,9 +1755,9 @@ func _restart_state() -> void:
 	for i in _glows.size():
 		_glow_age[i] = -1.0
 		_glows[i].visible = false
-	for i in _pops.size():
-		_pop_life[i] = 0.0
-		_pops[i].visible = false
+	_center_pop_life = 0.0
+	if _center_pop != null:
+		_center_pop.visible = false
 	_pointers.clear()
 	_keys_down.clear()
 	_ui_touches.clear()

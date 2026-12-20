@@ -22,6 +22,8 @@ const C_PINK := Color("#ff5fa8")
 const C_GREEN := Color("#8ef7c6")
 const C_PURPLE := Color("#a98bff")
 
+const TECH_DIR := "res://assets/ui/"
+
 const STAR_COLORS := [
 	Color("#7ef0c8"), Color("#66d8ff"), Color("#7fa8ff"), Color("#ff6fb5"), Color("#ffd75e"),
 ]
@@ -137,6 +139,41 @@ func _debug_screenshot() -> void:
 # ============================================================================
 #  通用样式工具
 # ============================================================================
+func _accent_key(c: Color) -> String:
+	# 按颜色归到预生成的金属按钮强调色
+	var palette := {
+		"cyan": C_CYAN, "gold": C_GOLD, "pink": C_PINK, "purple": C_PURPLE,
+		"red": Color("#ff5566"),
+	}
+	var best := "cyan"
+	var best_d := 99.0
+	for k in palette:
+		var pc: Color = palette[k]
+		var d := Vector3(c.r - pc.r, c.g - pc.g, c.b - pc.b).length()
+		if d < best_d:
+			best_d = d
+			best = k
+	return best
+
+
+func _sbox(tex_name: String, ml: int = 28, mr: int = 28, mt: int = 24, mb: int = 24, tint: Color = Color(1, 1, 1, 1)) -> StyleBoxTexture:
+	# 厚重金属九宫格贴图（面板 / 按钮 / 卡片 / 列表行）
+	var sb := StyleBoxTexture.new()
+	sb.texture = _texture(TECH_DIR + tex_name)
+	sb.texture_margin_left = float(ml)
+	sb.texture_margin_right = float(mr)
+	sb.texture_margin_top = float(mt)
+	sb.texture_margin_bottom = float(mb)
+	sb.content_margin_left = float(ml)
+	sb.content_margin_right = float(mr)
+	sb.content_margin_top = float(mt)
+	sb.content_margin_bottom = float(mb)
+	sb.modulate_color = tint
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	return sb
+
+
 func _box(bg: Color, radius: int, border: Color = Color(0, 0, 0, 0), bw: int = 0) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
@@ -164,20 +201,21 @@ func _btn(text_value: String, size: int, w: float = 0.0, h: float = 56.0, accent
 	b.custom_minimum_size = Vector2(w, h)
 	b.add_theme_font_override("font", _bold)
 	b.add_theme_font_size_override("font_size", size)
-	b.add_theme_color_override("font_color", C_TEXT)
+	b.add_theme_color_override("font_color", Color("#f2f9ff"))
 	b.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	b.add_theme_color_override("font_pressed_color", Color("#9fe6ff"))
-	var r := int(h * 0.5)
-	var sb := _box(Color(accent.r, accent.g, accent.b, 0.16 if primary else 0.07), r, Color(accent.r, accent.g, accent.b, 0.85 if primary else 0.35), 2)
+	b.add_theme_color_override("font_pressed_color", Color("#bfeaff"))
+	b.add_theme_color_override("font_disabled_color", Color("#7d90a8"))
+	var key := _accent_key(accent)
+	var sb := _sbox("btn_%s_normal.png" % key, 26, 26, 22, 22)
+	var sbh := _sbox("btn_%s_hover.png" % key, 26, 26, 22, 22)
+	var sbp := _sbox("btn_%s_pressed.png" % key, 26, 26, 22, 22)
+	var sbd := _sbox("btn_steel_pressed.png", 26, 26, 22, 22, Color(0.82, 0.86, 0.92, 0.7))
 	if primary:
-		sb.shadow_color = Color(accent.r, accent.g, accent.b, 0.25)
-		sb.shadow_size = 12
-	var sbh := _box(Color(accent.r, accent.g, accent.b, 0.30), r, Color(accent.r, accent.g, accent.b, 1.0), 2)
-	sbh.shadow_color = Color(accent.r, accent.g, accent.b, 0.35)
-	sbh.shadow_size = 12
-	var sbp := _box(Color(accent.r, accent.g, accent.b, 0.10), r, Color(accent.r, accent.g, accent.b, 0.8), 2)
-	for n in ["normal", "hover", "pressed", "focus"]:
-		b.add_theme_stylebox_override(n, sb if n == "normal" else (sbh if n == "hover" else (sbp if n == "pressed" else StyleBoxEmpty.new())))
+		b.add_theme_font_size_override("font_size", size + 2)
+	for n in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(n, sb if n == "normal" else (sbh if n == "hover" else (sbp if n == "pressed" else sbd)))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.mouse_entered.connect(func(): _sfx_hover())
 	return b
 
 
@@ -217,17 +255,46 @@ func _header(root: Control, title_text: String, back_target: String = "home") ->
 	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	margin.custom_minimum_size = Vector2(0, 92)
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 20)
+	bar.add_theme_constant_override("separation", 18)
 	margin.add_child(bar)
-	var back := _btn("‹ 返回", 22, 132, 52, C_CYAN, false)
+	var back := _btn("‹ 返回", 22, 136, 54, C_CYAN, false)
 	back.pressed.connect(_go_back)
 	bar.add_child(back)
-	var title := _label(title_text, 40, C_TEXT, true)
+	var mark := ColorRect.new()
+	mark.color = C_GOLD
+	mark.custom_minimum_size = Vector2(8, 44)
+	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(mark)
+	var title := _label(title_text, 42, C_TEXT, true)
+	title.add_theme_constant_override("outline_size", 8)
+	title.add_theme_color_override("font_outline_color", Color(4, 8, 14, 0.9))
 	bar.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(spacer)
+	# 底部粗分隔轨：钢色底线 + 琥珀色起始段
+	var rule := Control.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(rule)
+	rule.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	rule.offset_left = 36
+	rule.offset_right = -36
+	rule.offset_top = 84
+	rule.offset_bottom = 92
+	var r_base := ColorRect.new()
+	r_base.color = Color(0.24, 0.36, 0.52, 0.9)
+	r_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r_base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	r_base.offset_top = 5
+	rule.add_child(r_base)
+	var r_acc := ColorRect.new()
+	r_acc.color = C_GOLD
+	r_acc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r_acc.size = Vector2(150, 6)
+	r_acc.position = Vector2(0, 1)
+	rule.add_child(r_acc)
 	return bar
 
 
@@ -240,7 +307,7 @@ func _build_backdrop() -> void:
 	add_child(_backdrop)
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop_dim = ColorRect.new()
-	_backdrop_dim.color = Color(0.02, 0.03, 0.08, 0.45)
+	_backdrop_dim.color = Color(0.02, 0.03, 0.06, 0.30)
 	_backdrop_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_backdrop_dim)
 	_backdrop_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -254,46 +321,55 @@ func _build_home() -> void:
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 64)
 	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 44)
-	margin.add_theme_constant_override("margin_bottom", 40)
+	margin.add_theme_constant_override("margin_top", 22)
+	margin.add_theme_constant_override("margin_bottom", 16)
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 10)
+	col.add_theme_constant_override("separation", 8)
 	margin.add_child(col)
 
 	var logo := TextureRect.new()
 	logo.texture = load(LOGO_TEX)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(560, 174)
+	logo.custom_minimum_size = Vector2(500, 148)
 	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(logo)
 
-	var tag := _label("经典下落音游复刻  ·  离线曲库  ·  四轨高燃手感", 20, C_MUTED)
-	col.add_child(tag)
+	# 状态标签条（粗填充块，不用细描边）
+	var tag_row := HBoxContainer.new()
+	tag_row.add_theme_constant_override("separation", 10)
+	col.add_child(tag_row)
+	for item in [["SYSTEM ONLINE", C_CYAN], ["4K MANIA", C_GOLD], ["OFFLINE LIBRARY", C_GREEN]]:
+		var chip := PanelContainer.new()
+		chip.add_theme_stylebox_override("panel", _sbox("chip.png", 18, 18, 14, 14))
+		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cl := _label(item[0], 14, item[1], true)
+		chip.add_child(cl)
+		tag_row.add_child(chip)
 
 	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 20)
+	gap.custom_minimum_size = Vector2(0, 6)
 	col.add_child(gap)
 
 	var song_total := _manifest.size()
 	var chart_total := 0
-	for s in _manifest:
-		chart_total += (s.get("difficulties", []) as Array).size()
+	for sg in _manifest:
+		chart_total += (sg.get("difficulties", []) as Array).size()
 
-	var b_songs := _home_button("曲库", "%d 首歌曲 · %d 张谱面 · 全部离线可玩" % [song_total, chart_total], C_CYAN, true)
+	var b_songs := _home_button("01", "曲库", "%d 首歌曲 · %d 张谱面 · 全部离线可玩" % [song_total, chart_total], C_CYAN, true)
 	b_songs.pressed.connect(func(): _show_page("songs"))
 	col.add_child(b_songs)
-	var b_stage := _home_button("闯关", "逐关挑战，通关解锁下一关", C_GOLD, false)
+	var b_stage := _home_button("02", "闯关", "逐关挑战，通关解锁下一关", C_GOLD, false)
 	b_stage.pressed.connect(func(): _show_page("stage"))
 	col.add_child(b_stage)
-	var b_pet := _home_button("宠物", "萌宠陪伴，给节奏加点温度", C_PINK, false)
+	var b_pet := _home_button("03", "宠物", "萌宠陪伴，给节奏加点温度", C_PINK, false)
 	b_pet.pressed.connect(func(): _show_page("pet"))
 	col.add_child(b_pet)
-	var b_set := _home_button("设置", "下落速度 · 轨道宽度 · 判定延迟 · 震动", C_PURPLE, false)
+	var b_set := _home_button("04", "设置", "下落速度 · 轨道宽度 · 判定延迟 · 震动", C_PURPLE, false)
 	b_set.pressed.connect(func(): _show_page("settings"))
 	col.add_child(b_set)
 
@@ -301,48 +377,66 @@ func _build_home() -> void:
 	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(fill)
-	var foot := _label("v1.0  ·  无需登录  ·  离线运行", 15, C_DIM)
+	var foot := _label("VER 1.0.0   //   NO LOGIN   //   OFFLINE READY", 14, Color(0.55, 0.68, 0.84, 0.85), true)
 	col.add_child(foot)
 
 
-func _home_button(title_text: String, sub_text: String, accent: Color, primary: bool) -> Button:
-	var h := 108.0 if primary else 88.0
+func _home_button(idx: String, title_text: String, sub_text: String, accent: Color, primary: bool) -> Button:
+	var h := 104.0 if primary else 82.0
+	var w := 540.0 if primary else 504.0
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(520 if primary else 470, h)
+	b.custom_minimum_size = Vector2(w, h)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var sb := _box(Color(accent.r, accent.g, accent.b, 0.16 if primary else 0.07), 24, Color(accent.r, accent.g, accent.b, 0.9 if primary else 0.4), 2)
-	sb.content_margin_left = 34
-	sb.content_margin_right = 24
-	if primary:
-		sb.shadow_color = Color(accent.r, accent.g, accent.b, 0.30)
-		sb.shadow_size = 16
-	var sbh := _box(Color(accent.r, accent.g, accent.b, 0.30), 24, Color(accent.r, accent.g, accent.b, 1.0), 2)
-	sbh.content_margin_left = 34
-	sbh.content_margin_right = 24
-	sbh.shadow_color = Color(accent.r, accent.g, accent.b, 0.42)
-	sbh.shadow_size = 18
-	var sbp := _box(Color(accent.r, accent.g, accent.b, 0.10), 24, Color(accent.r, accent.g, accent.b, 0.8), 2)
-	sbp.content_margin_left = 34
-	sbp.content_margin_right = 24
+	var key := _accent_key(accent)
+	var sb := _sbox("btn_%s_normal.png" % key, 30, 30, 26, 26, Color(1.08, 1.10, 1.12, 1) if primary else Color(0.96, 0.97, 0.99, 1))
+	var sbh := _sbox("btn_%s_hover.png" % key, 30, 30, 26, 26)
+	var sbp := _sbox("btn_%s_pressed.png" % key, 30, 30, 26, 26)
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("hover", sbh)
 	b.add_theme_stylebox_override("pressed", sbp)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# 左侧粗能量条
+	var bar := ColorRect.new()
+	bar.color = accent
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 0.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = 16
+	bar.offset_right = 24
+	bar.offset_top = 16
+	bar.offset_bottom = -16
+	b.add_child(bar)
+	# 右侧大编号
+	var num := _label(idx, 56 if primary else 46, Color(accent.r, accent.g, accent.b, 0.30), true)
+	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	num.anchor_left = 1.0
+	num.anchor_right = 1.0
+	num.anchor_top = 0.0
+	num.anchor_bottom = 1.0
+	num.offset_left = -128
+	num.offset_right = -34
+	num.offset_top = 0
+	num.offset_bottom = 0
+	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.add_child(num)
 	var mc := MarginContainer.new()
 	mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mc.add_theme_constant_override("margin_left", 36)
-	mc.add_theme_constant_override("margin_right", 24)
+	mc.add_theme_constant_override("margin_left", 50)
+	mc.add_theme_constant_override("margin_right", 132)
 	b.add_child(mc)
 	mc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var vb := VBoxContainer.new()
 	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 2)
+	vb.add_theme_constant_override("separation", 0)
 	mc.add_child(vb)
-	var t := _label(title_text, 38 if primary else 31, C_TEXT, true)
+	var t := _label(title_text, 38 if primary else 30, C_TEXT, true)
+	t.add_theme_constant_override("outline_size", 6)
+	t.add_theme_color_override("font_outline_color", Color(4, 8, 14, 0.85))
 	vb.add_child(t)
-	var s := _label(sub_text, 16, Color(accent.r, accent.g, accent.b, 0.95) if primary else C_MUTED)
+	var s := _label(sub_text, 16, Color(0.74, 0.85, 0.96, 0.95) if primary else Color(0.62, 0.74, 0.88, 0.9))
 	vb.add_child(s)
 	b.mouse_entered.connect(func(): _sfx_hover())
 	return b
@@ -465,35 +559,52 @@ func _make_song_row(song: Dictionary) -> Button:
 	row.focus_mode = Control.FOCUS_NONE
 	row.custom_minimum_size = Vector2(0, 112)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var sb := _box(Color(0.04, 0.075, 0.16, 0.80), 18, Color(accent.r, accent.g, accent.b, 0.22), 1)
-	sb.content_margin_left = 0
-	var sbh := _box(Color(0.08, 0.14, 0.28, 0.92), 18, Color(accent.r, accent.g, accent.b, 0.95), 2)
-	sbh.shadow_color = Color(accent.r, accent.g, accent.b, 0.22)
-	sbh.shadow_size = 10
-	var sbp := _box(Color(0.03, 0.05, 0.12, 0.95), 18, Color(accent.r, accent.g, accent.b, 0.6), 2)
+	row.custom_minimum_size = Vector2(0, 108)
+	var sb := _sbox("row.png", 26, 26, 26, 26)
+	var sbh := _sbox("row_hover.png", 26, 26, 26, 26, Color(1.06, 1.08, 1.10, 1))
+	var sbp := _sbox("btn_steel_pressed.png", 26, 26, 24, 24, Color(0.9, 0.94, 1.0, 1))
 	row.add_theme_stylebox_override("normal", sb)
 	row.add_theme_stylebox_override("hover", sbh)
 	row.add_theme_stylebox_override("pressed", sbp)
 	row.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	row.pressed.connect(_on_song_pressed.bind(song))
 
+	var row_bar := ColorRect.new()
+	row_bar.color = accent
+	row_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row_bar.anchor_top = 0.0
+	row_bar.anchor_bottom = 1.0
+	row_bar.offset_left = 10
+	row_bar.offset_right = 16
+	row_bar.offset_top = 18
+	row_bar.offset_bottom = -18
+	row.add_child(row_bar)
+
 	var hb := HBoxContainer.new()
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_theme_constant_override("separation", 18)
 	row.add_child(hb)
 	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hb.offset_left = 10
-	hb.offset_right = -18
+	hb.offset_left = 24
+	hb.offset_right = -22
 	hb.offset_top = 10
 	hb.offset_bottom = -10
 
+	var cover_frame := PanelContainer.new()
+	cover_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cfs := StyleBoxFlat.new()
+	cfs.bg_color = Color(0.02, 0.035, 0.06, 1)
+	cfs.set_border_width_all(2)
+	cfs.border_color = Color(accent.r, accent.g, accent.b, 0.85)
+	cover_frame.add_theme_stylebox_override("panel", cfs)
+	hb.add_child(cover_frame)
 	var cover := TextureRect.new()
 	cover.texture = _song_bg_tex(folder, false)
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	cover.custom_minimum_size = Vector2(164, 92)
+	cover.custom_minimum_size = Vector2(164, 88)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_child(cover)
+	cover_frame.add_child(cover)
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -702,9 +813,9 @@ func _refresh_stage_list() -> void:
 		row.custom_minimum_size = Vector2(0, 92)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.disabled = not unlocked
-		var sb := _box(Color(0.04, 0.075, 0.16, 0.84 if unlocked else 0.5), 18, Color(accent.r, accent.g, accent.b, 0.55 if unlocked else 0.18), 2)
-		var sbh := _box(Color(0.08, 0.15, 0.30, 0.94), 18, Color(accent.r, accent.g, accent.b, 1.0), 2)
-		var sbd := _box(Color(0.03, 0.045, 0.09, 0.55), 18, Color(0.3, 0.36, 0.46, 0.3), 1)
+		var sb := _sbox("row.png", 26, 26, 26, 26, Color(1, 1, 1, 1) if unlocked else Color(0.72, 0.76, 0.82, 1))
+		var sbh := _sbox("row_hover.png", 26, 26, 26, 26)
+		var sbd := _sbox("row_off.png", 26, 26, 26, 26)
 		row.add_theme_stylebox_override("normal", sb)
 		row.add_theme_stylebox_override("hover", sbh)
 		row.add_theme_stylebox_override("pressed", sbh)
@@ -713,13 +824,24 @@ func _refresh_stage_list() -> void:
 		if unlocked:
 			row.pressed.connect(_on_stage_pressed.bind(folder, str(diff.get("name", ""))))
 
+		var sbar := ColorRect.new()
+		sbar.color = accent
+		sbar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sbar.anchor_top = 0.0
+		sbar.anchor_bottom = 1.0
+		sbar.offset_left = 10
+		sbar.offset_right = 16
+		sbar.offset_top = 14
+		sbar.offset_bottom = -14
+		row.add_child(sbar)
+
 		var hb := HBoxContainer.new()
 		hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hb.add_theme_constant_override("separation", 20)
 		row.add_child(hb)
 		hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		hb.offset_left = 22
-		hb.offset_right = -24
+		hb.offset_left = 26
+		hb.offset_right = -26
 		var num := _label("%02d" % (i + 1), 34, accent, true)
 		num.custom_minimum_size = Vector2(60, 0)
 		num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -766,7 +888,7 @@ func _build_pet() -> void:
 	var center := CenterContainer.new()
 	root.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = 60
+	center.offset_top = 100
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 16)
@@ -786,10 +908,7 @@ func _build_pet() -> void:
 func _make_pet_card(pid: String, pname: String, kind: String, desc: String, accent: Color) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(430, 470)
-	var sb := _box(Color(0.04, 0.07, 0.15, 0.86), 26, Color(accent.r, accent.g, accent.b, 0.45), 2)
-	sb.shadow_color = Color(accent.r, accent.g, accent.b, 0.18)
-	sb.shadow_size = 14
-	card.add_theme_stylebox_override("panel", sb)
+	card.add_theme_stylebox_override("panel", _sbox("card.png", 34, 34, 34, 34))
 	var mc := MarginContainer.new()
 	mc.add_theme_constant_override("margin_left", 24)
 	mc.add_theme_constant_override("margin_right", 24)
@@ -852,7 +971,7 @@ func _build_pet_overlay() -> void:
 	_pet_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	_pet_bubble = _label("", 18, C_TEXT, true)
-	_pet_bubble.add_theme_stylebox_override("normal", _box(Color(0.05, 0.10, 0.22, 0.92), 18, Color(C_CYAN.r, C_CYAN.g, C_CYAN.b, 0.6), 2))
+	_pet_bubble.add_theme_stylebox_override("normal", _sbox("panel.png", 26, 26, 22, 26))
 	_pet_bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pet_bubble.visible = false
 	_pet_bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -914,7 +1033,7 @@ func _build_toast() -> void:
 	_toast.add_theme_font_override("font", _bold)
 	_toast.add_theme_font_size_override("font_size", 22)
 	_toast.add_theme_color_override("font_color", C_TEXT)
-	_toast.add_theme_stylebox_override("normal", _box(Color(0.05, 0.10, 0.22, 0.94), 22, Color(C_CYAN.r, C_CYAN.g, C_CYAN.b, 0.7), 2))
+	_toast.add_theme_stylebox_override("normal", _sbox("panel.png", 30, 30, 24, 28))
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -951,7 +1070,7 @@ func _build_settings() -> void:
 	center.offset_top = 40
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(900, 0)
-	panel.add_theme_stylebox_override("panel", _box(Color(0.04, 0.07, 0.15, 0.88), 26, Color(C_CYAN.r, C_CYAN.g, C_CYAN.b, 0.35), 2))
+	panel.add_theme_stylebox_override("panel", _sbox("panel.png", 38, 38, 36, 36))
 	center.add_child(panel)
 	var mc := MarginContainer.new()
 	mc.add_theme_constant_override("margin_left", 40)
@@ -1015,6 +1134,24 @@ func _add_slider_row(parent: VBoxContainer, title_text: String, key: String, mn:
 	sl.focus_mode = Control.FOCUS_NONE
 	sl.custom_minimum_size = Vector2(420, 44)
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.03, 0.055, 0.09, 1)
+	track.set_border_width_all(2)
+	track.border_color = Color(0.22, 0.34, 0.50, 1)
+	track.content_margin_top = 9
+	track.content_margin_bottom = 9
+	track.set_corner_radius_all(3)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = C_CYAN
+	fill.set_corner_radius_all(3)
+	fill.content_margin_top = 9
+	fill.content_margin_bottom = 9
+	sl.add_theme_stylebox_override("slider", track)
+	sl.add_theme_stylebox_override("grabber_area", fill)
+	sl.add_theme_stylebox_override("grabber_area_highlight", fill)
+	for ic in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		if ResourceLoader.exists(TECH_DIR + "slider_grabber.png"):
+			sl.add_theme_icon_override(ic, _texture(TECH_DIR + "slider_grabber.png"))
 	sl.set_value_no_signal(value)
 	row.add_child(sl)
 	var vl := _label("", 22, C_CYAN, true)
@@ -1079,23 +1216,23 @@ func _show_page(pname: String) -> void:
 		_pages[k].visible = (k == pname)
 	if pname == "songs":
 		_refresh_song_list()
-		_set_backdrop(HOME_BG, 0.58)
+		_set_backdrop(HOME_BG, 0.42)
 	elif pname == "diff":
 		_refresh_diff_page()
 		var folder := str(_current_song.get("folder", ""))
 		var tex := _song_bg_tex(folder, true)
-		_set_backdrop_tex(tex if tex != null else load(HOME_BG), 0.56)
+		_set_backdrop_tex(tex if tex != null else load(HOME_BG), 0.50)
 	elif pname == "stage":
 		_refresh_stage_list()
-		_set_backdrop(HOME_BG, 0.62)
+		_set_backdrop(HOME_BG, 0.46)
 	elif pname == "pet":
 		_refresh_pet_page()
-		_set_backdrop(HOME_BG, 0.62)
+		_set_backdrop(HOME_BG, 0.46)
 	elif pname == "settings":
 		_refresh_settings_page()
-		_set_backdrop(HOME_BG, 0.62)
+		_set_backdrop(HOME_BG, 0.46)
 	else:
-		_set_backdrop(HOME_BG, 0.12)
+		_set_backdrop(HOME_BG, 0.0)
 	_update_pet_overlay_visibility()
 	_apply_responsive()
 

@@ -24,7 +24,7 @@ const STAR_COLORS := {
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(360, 172)
+	custom_minimum_size = Vector2(360, 188)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_font_bold = load("res://assets/fonts/NotoSansSC-Bold.otf")
 	_font_reg = load("res://assets/fonts/NotoSansSC-Regular.otf")
@@ -44,22 +44,27 @@ func setup(entry: Dictionary, best: Dictionary = {}) -> void:
 		_apply()
 
 
+func _style_tex(name: String, tint: Color = Color(1, 1, 1, 1)) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://assets/ui/" + name)
+	sb.texture_margin_left = 34.0
+	sb.texture_margin_right = 34.0
+	sb.texture_margin_top = 34.0
+	sb.texture_margin_bottom = 34.0
+	sb.content_margin_left = 40.0
+	sb.content_margin_right = 34.0
+	sb.content_margin_top = 38.0
+	sb.content_margin_bottom = 26.0
+	sb.modulate_color = tint
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	return sb
+
+
 func _apply_style() -> void:
-	var c: Color = STAR_COLORS.get(stars, STAR_COLORS[1])
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.04, 0.075, 0.16, 0.94)
-	normal.set_corner_radius_all(20)
-	normal.set_border_width_all(2)
-	normal.border_color = Color(c.r, c.g, c.b, 0.42)
-	normal.shadow_color = Color(c.r, c.g, c.b, 0.12)
-	normal.shadow_size = 8
-	var hover := normal.duplicate()
-	hover.bg_color = Color(0.08, 0.15, 0.30, 0.94)
-	hover.border_color = Color(c.r, c.g, c.b, 0.95)
-	hover.shadow_color = Color(c.r, c.g, c.b, 0.35)
-	hover.shadow_size = 14
-	var pressed_box := normal.duplicate()
-	pressed_box.bg_color = Color(0.03, 0.05, 0.11, 0.95)
+	var normal := _style_tex("card.png")
+	var hover := _style_tex("card.png", Color(1.28, 1.38, 1.55, 1))
+	var pressed_box := _style_tex("card.png", Color(0.78, 0.84, 0.92, 1))
 	add_theme_stylebox_override("normal", normal)
 	add_theme_stylebox_override("hover", hover)
 	add_theme_stylebox_override("pressed", pressed_box)
@@ -83,12 +88,23 @@ func _apply() -> void:
 	for c in get_children():
 		c.queue_free()
 	var c: Color = STAR_COLORS.get(stars, STAR_COLORS[1])
+	# 左侧粗能量条（按星级配色）
+	var bar := ColorRect.new()
+	bar.color = c
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 0.0
+	bar.anchor_bottom = 1.0
+	bar.offset_left = 14
+	bar.offset_right = 21
+	bar.offset_top = 20
+	bar.offset_bottom = -20
+	add_child(bar)
 	var m := MarginContainer.new()
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.add_theme_constant_override("margin_left", 22)
-	m.add_theme_constant_override("margin_right", 22)
-	m.add_theme_constant_override("margin_top", 14)
-	m.add_theme_constant_override("margin_bottom", 14)
+	m.add_theme_constant_override("margin_left", 44)
+	m.add_theme_constant_override("margin_right", 30)
+	m.add_theme_constant_override("margin_top", 38)
+	m.add_theme_constant_override("margin_bottom", 16)
 	add_child(m)
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 

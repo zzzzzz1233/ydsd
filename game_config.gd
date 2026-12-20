@@ -9,7 +9,7 @@ const SETTINGS_PATH := "user://settings.cfg"
 const PROGRESS_PATH := "user://progress.cfg"
 
 var scroll_speed_multiplier := 6.0
-var track_width_ratio := 0.72
+var track_width_ratio := 0.60
 var audio_offset := 0.0
 var hit_volume := 0.75
 var music_volume := 0.9
@@ -43,7 +43,7 @@ func load_settings() -> void:
 		save_settings()
 		return
 	scroll_speed_multiplier = clampf(float(cfg.get_value("game", "scroll_speed", 6.0)), 0.0, 28.0)
-	track_width_ratio = clampf(float(cfg.get_value("game", "track_width", 0.72)), 0.4, 1.0)
+	track_width_ratio = clampf(float(cfg.get_value("game", "track_width", 0.60)), 0.4, 1.0)
 	audio_offset = clampf(float(cfg.get_value("game", "audio_offset", 0.0)), -0.2, 0.2)
 	hit_volume = clampf(float(cfg.get_value("game", "hit_volume", 0.75)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("game", "music_volume", 0.9)), 0.0, 1.0)

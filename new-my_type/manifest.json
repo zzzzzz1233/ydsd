@@ -312,30 +312,9 @@
         "duration": 92.1
       },
       {
-        "name": "Syr's Insane",
-        "stars": 5,
-        "notes_count": 860,
-        "od": 8.0,
-        "duration": 92.1
-      },
-      {
         "name": "Extra",
         "stars": 5,
         "notes_count": 980,
-        "od": 7.5,
-        "duration": 92.1
-      },
-      {
-        "name": "Onta's Zekken",
-        "stars": 5,
-        "notes_count": 1038,
-        "od": 7.5,
-        "duration": 92.1
-      },
-      {
-        "name": "Sleeping Knights",
-        "stars": 5,
-        "notes_count": 1214,
         "od": 7.5,
         "duration": 92.1
       }
@@ -351,31 +330,10 @@
     "duration": 96.2,
     "difficulties": [
       {
-        "name": "Normal",
-        "stars": 1,
-        "notes_count": 204,
-        "od": 4.5,
-        "duration": 96.2
-      },
-      {
-        "name": "Hard",
-        "stars": 3,
-        "notes_count": 340,
-        "od": 6.5,
-        "duration": 96.2
-      },
-      {
         "name": "tapperruiii's Normal",
         "stars": 3,
         "notes_count": 549,
         "od": 7.0,
-        "duration": 96.2
-      },
-      {
-        "name": "Lunatic",
-        "stars": 4,
-        "notes_count": 407,
-        "od": 8.0,
         "duration": 96.2
       },
       {
@@ -536,13 +494,6 @@
         "stars": 5,
         "notes_count": 1107,
         "od": 8.0,
-        "duration": 79.3
-      },
-      {
-        "name": "FATE",
-        "stars": 5,
-        "notes_count": 1398,
-        "od": 8.5,
         "duration": 79.3
       }
     ]
@@ -750,20 +701,6 @@
         "stars": 4,
         "notes_count": 1131,
         "od": 6.8,
-        "duration": 94.5
-      },
-      {
-        "name": "winter's Expert",
-        "stars": 4,
-        "notes_count": 1140,
-        "od": 7.0,
-        "duration": 94.5
-      },
-      {
-        "name": "Sweetie",
-        "stars": 4,
-        "notes_count": 1283,
-        "od": 7.2,
         "duration": 94.5
       }
     ]
@@ -1070,13 +1007,6 @@
     "bg_fever": "bg_fever.jpg",
     "duration": 301.1,
     "difficulties": [
-      {
-        "name": "fortheworthy",
-        "stars": 5,
-        "notes_count": 2026,
-        "od": 10.0,
-        "duration": 301.1
-      },
       {
         "name": "tera's fortheboundless",
         "stars": 5,
@@ -1842,20 +1772,6 @@
         "notes_count": 1059,
         "od": 8.5,
         "duration": 102.2
-      },
-      {
-        "name": "extreme",
-        "stars": 5,
-        "notes_count": 1079,
-        "od": 8.5,
-        "duration": 102.2
-      },
-      {
-        "name": "condolence",
-        "stars": 5,
-        "notes_count": 1097,
-        "od": 8.5,
-        "duration": 102.2
       }
     ]
   },
@@ -1919,34 +1835,6 @@
         "stars": 4,
         "notes_count": 1303,
         "od": 7.4,
-        "duration": 172.0
-      },
-      {
-        "name": "Initial's Insane",
-        "stars": 4,
-        "notes_count": 1579,
-        "od": 7.6,
-        "duration": 172.0
-      },
-      {
-        "name": "Bandusty's Another",
-        "stars": 5,
-        "notes_count": 1751,
-        "od": 7.8,
-        "duration": 172.0
-      },
-      {
-        "name": "Karin's Expert",
-        "stars": 5,
-        "notes_count": 2030,
-        "od": 7.5,
-        "duration": 172.0
-      },
-      {
-        "name": "Subsolar Inflorescence",
-        "stars": 5,
-        "notes_count": 2222,
-        "od": 7.5,
         "duration": 172.0
       }
     ]
