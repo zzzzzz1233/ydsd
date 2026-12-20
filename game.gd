@@ -60,6 +60,7 @@ const PAD_TEX_IDLE := "res://assets/orig/pads/pad_idle.png"
 const PAD_TEX_PRESS := "res://assets/orig/pads/pad_press.png"
 const FLAME_TEX := "res://assets/fx/flame_%d.png"
 const GLOW_TEX := "res://assets/fx/glow.png"
+const SPARK_TEX := "res://assets/fx/spark.png"
 const FONT_BOLD := "res://assets/fonts/NotoSansSC-Bold.otf"
 const DEFAULT_BG := "res://assets/orig/backgrounds/game_bg.jpg"
 
@@ -143,6 +144,15 @@ var _pad_idle: Texture2D
 var _pad_press: Texture2D
 var _flame_tex: Array = []
 var _glow_tex: Texture2D
+var _spark_tex: Texture2D
+var _sparks: Array = []
+var _spark_pos: Array = []
+var _spark_vel: Array = []
+var _spark_age: Array = []
+var _spark_life: Array = []
+var _spark_scale: Array = []
+var _spark_alpha: Array = []
+var _spark_phase: Array = []
 var _note_scene: PackedScene
 var _note_pool: Array = []
 var _pads: Array = []
@@ -264,6 +274,7 @@ func _load_textures() -> void:
 	_pad_idle = load(PAD_TEX_IDLE)
 	_pad_press = load(PAD_TEX_PRESS)
 	_glow_tex = load(GLOW_TEX)
+	_spark_tex = load(SPARK_TEX)
 	_flame_tex.clear()
 	for i in 5:
 		var ft: Texture2D = load(FLAME_TEX % i)
@@ -447,12 +458,14 @@ func _build_lanes() -> void:
 
 
 func _build_effects() -> void:
+	var fx_mat := CanvasItemMaterial.new()
+	fx_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	for i in 14:
 		var s := Sprite2D.new()
 		s.texture = _flame_tex[i % _flame_tex.size()] if not _flame_tex.is_empty() else null
 		s.visible = false
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		# 与判定盘同层但后加入 => 绘制在判定盘之上，遮在音符层之下
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		# 与判定盘同层但后加入 => 半透明光焰覆盖在判定盘之上，仍在音符层之下
 		s.z_index = 1
 		_lane_layer.add_child(s)
 		_flames.append(s)
@@ -468,6 +481,22 @@ func _build_effects() -> void:
 		_glows.append(g)
 		_glow_age.append(-1.0)
 		_glow_lane.append(0)
+	# 上升光粒粒子池（加色混合，半透明）
+	for i in 224:
+		var sp := Sprite2D.new()
+		sp.texture = _spark_tex
+		sp.visible = false
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sp.z_index = 0
+		_effect_layer.add_child(sp)
+		_sparks.append(sp)
+		_spark_pos.append(Vector2.ZERO)
+		_spark_vel.append(Vector2.ZERO)
+		_spark_age.append(-1.0)
+		_spark_life.append(0.5)
+		_spark_scale.append(1.0)
+		_spark_alpha.append(1.0)
+		_spark_phase.append(0.0)
 
 
 func _mk_label(text_value: String, size: int, color: Color, outline: int = 0, outline_color: Color = Color(0.01, 0.02, 0.06, 0.92)) -> Label:
@@ -530,8 +559,8 @@ func _build_hud() -> void:
 	_hud.add_child(_countdown_label)
 
 	# 判定字：全屏只有一个，居中显示，每次打击原地刷新（PERFECT / GREAT / GOOD / MISS）
-	_center_pop = _mk_label("", 46, Color.WHITE, 9, Color(0.0, 0.05, 0.16, 0.9))
-	_center_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_center_pop = _mk_label("", 44, Color.WHITE, 9, Color(0.0, 0.05, 0.16, 0.9))
+	_center_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_center_pop.visible = false
 	_hud.add_child(_center_pop)
 
@@ -848,13 +877,13 @@ func _apply_layout() -> void:
 	_hint_label.offset_top = size.y - _px(24)
 	_hint_label.offset_bottom = size.y - _px(8)
 
-	# 判定字：暂时放到左上角（分数下方），左对齐、不挡中间音符
-	_center_pop.offset_left = _px(30)
+	# 判定字：屏幕水平正中、略靠上于按压区，居中显示
+	_center_pop.offset_left = 0
 	_center_pop.offset_right = size.x
-	_center_pop.offset_top = _px(100)
-	_center_pop.offset_bottom = _px(164)
+	_center_pop.offset_top = size.y * 0.5 - _px(30.0)
+	_center_pop.offset_bottom = size.y * 0.5 - _px(30.0) + _px(70.0)
 	_center_pop.add_theme_font_size_override("font_size", int(_px(44.0)))
-	_center_pop.pivot_offset = Vector2(_px(18.0), _px(30.0))
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
 
 	var e := _px(26.0)
 	_miss_edges[0].position = Vector2(0, 0)
@@ -1528,13 +1557,47 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	# 新贴图 192x288：火焰宽约 0.92 个判定盘，底部圆座压在盘面中心，向上跃起
-	_flame_scale[idx] = pad_d * (1.36 if _fever_active else 1.28) / 192.0
+	# 320x480 柔光火焰：从判定盘中心起燃、半透明向上跃升，火座覆盖盘面中心
+	_flame_scale[idx] = pad_d * (1.55 if _fever_active else 1.45) / 320.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * (1.33 if _fever_active else 1.25))
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * (0.84 if _fever_active else 0.78))
 	s.visible = true
+	_spawn_sparks(lane, 52 if _fever_active else 38)
+
+
+func _spawn_sparks(lane: int, count: int) -> void:
+	if _spark_tex == null or _sparks.is_empty():
+		return
+	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
+	var center := _lane_point(_hit_y(), lane)
+	var palette := [Color("#ffffff"), Color("#fff3a8"), Color("#ffd21a"), Color("#ffe666"), Color("#d8ff5a")]
+	for k in count:
+		var idx := -1
+		for i in _sparks.size():
+			if _spark_age[i] < 0.0:
+				idx = i
+				break
+		if idx < 0:
+			break
+		_spark_age[idx] = 0.0
+		_spark_life[idx] = randf_range(0.46, 0.95)
+		_spark_pos[idx] = center + Vector2(
+			randf_range(-0.42, 0.42) * pad_d,
+			randf_range(-0.55, 0.16) * pad_d)
+		_spark_vel[idx] = Vector2(
+			randf_range(-0.50, 0.50) * pad_d,
+			randf_range(-2.45, -0.95) * pad_d)
+		_spark_scale[idx] = randf_range(0.09, 0.34) * pad_d / 64.0
+		_spark_alpha[idx] = randf_range(0.55, 1.0)
+		_spark_phase[idx] = randf() * TAU
+		var c: Color = palette[randi() % palette.size()]
+		var sp: Sprite2D = _sparks[idx]
+		sp.modulate = Color(c.r, c.g, c.b, _spark_alpha[idx])
+		sp.position = _spark_pos[idx]
+		sp.scale = Vector2.ONE * _spark_scale[idx]
+		sp.visible = true
 
 
 func _spawn_glow(lane: int, color: Color) -> void:
@@ -1562,12 +1625,38 @@ func _show_popup(text_value: String, color: Color) -> void:
 	_center_pop.visible = true
 	_center_pop.modulate.a = 1.0
 	_center_pop_life = _center_pop_max
-	_center_pop.pivot_offset = Vector2(_px(18.0), _px(30.0))
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
 
 
 func _update_effects(delta: float) -> void:
-	# 火焰
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
+	# 光粒粒子
+	for i in _sparks.size():
+		if _spark_age[i] < 0.0:
+			continue
+		var sage: float = float(_spark_age[i]) + delta
+		_spark_age[i] = sage
+		var slife: float = float(_spark_life[i])
+		if sage >= slife:
+			_spark_age[i] = -1.0
+			_sparks[i].visible = false
+			continue
+		var st: float = sage / slife
+		var pv: Vector2 = _spark_vel[i]
+		pv.y -= pad_d * 0.55 * delta
+		pv.x *= pow(0.25, delta)
+		_spark_vel[i] = pv
+		var pp: Vector2 = _spark_pos[i] + pv * delta
+		_spark_pos[i] = pp
+		var sp: Sprite2D = _sparks[i]
+		sp.position = pp
+		# 粒子先胀后缩，带一点闪烁
+		var pulse: float = 0.78 + 0.28 * sin(sage * 22.0 + float(_spark_phase[i]))
+		var ss: float = float(_spark_scale[i]) * (1.15 - 0.45 * st) * pulse
+		sp.scale = Vector2(ss, ss)
+		var sa: float = float(_spark_alpha[i]) * pow(1.0 - st, 1.15)
+		sp.modulate.a = clampf(sa, 0.0, 1.0)
+	# 火焰
 	for i in _flames.size():
 		if _flame_age[i] < 0.0:
 			continue
@@ -1583,11 +1672,11 @@ func _update_effects(delta: float) -> void:
 		s.texture = _flame_tex[fr]
 		var lane: int = _flame_lane[i]
 		var hy := _hit_y()
-		var sc: float = _flame_scale[i] * (1.0 + 0.04 * float(fr))
+		var sc: float = _flame_scale[i] * (1.0 + 0.05 * float(fr))
 		s.scale = Vector2(sc, sc)
-		var base_off := 1.33 if _fever_active else 1.25
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (base_off + 0.04 * float(fr)))
-		var a := 1.0 if age < _flame_dur * 0.65 else clampf(1.0 - (age - _flame_dur * 0.65) / (_flame_dur * 0.35), 0.0, 1.0)
+		var base_off := 0.84 if _fever_active else 0.78
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (base_off + 0.045 * float(fr)))
+		var a := 1.0 if age < _flame_dur * 0.55 else clampf(1.0 - (age - _flame_dur * 0.55) / (_flame_dur * 0.45), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
 	for i in _glows.size():
@@ -1614,7 +1703,7 @@ func _update_effects(delta: float) -> void:
 			var sc: float = 1.0 + 0.30 * maxf(0.0, 1.0 - lt * 5.0)
 			_center_pop.scale = Vector2(sc, sc)
 			_center_pop.modulate.a = clampf(1.0 - (lt - 0.62) / 0.38, 0.0, 1.0)
-			_center_pop.position.y = _px(100.0) - _px(12.0) * lt
+			_center_pop.position.y = size.y * 0.5 - _px(30.0) - _px(10.0) * lt
 
 
 func _update_hud() -> void:
@@ -1769,6 +1858,9 @@ func _restart_state() -> void:
 	for i in _glows.size():
 		_glow_age[i] = -1.0
 		_glows[i].visible = false
+	for i in _sparks.size():
+		_spark_age[i] = -1.0
+		_sparks[i].visible = false
 	_center_pop_life = 0.0
 	if _center_pop != null:
 		_center_pop.visible = false
