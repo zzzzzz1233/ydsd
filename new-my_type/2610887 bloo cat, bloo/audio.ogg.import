@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cp4a3r0q6adxx"
+path="res://.godot/imported/audio.ogg-a575d6f8a0ef0cc69fddfbbbd187a9de.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2610887 bloo cat, bloo/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-a575d6f8a0ef0cc69fddfbbbd187a9de.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

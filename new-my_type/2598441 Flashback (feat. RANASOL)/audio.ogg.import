@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bxyjui0qhaqqs"
+path="res://.godot/imported/audio.ogg-0e21ee3af0b79408ef235976ad4ba435.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598441 Flashback (feat. RANASOL)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-0e21ee3af0b79408ef235976ad4ba435.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

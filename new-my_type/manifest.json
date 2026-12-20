@@ -1,0 +1,2008 @@
+[
+  {
+    "folder": "2592373 All Star",
+    "title": "All Star",
+    "artist": "No Reply",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 230.7,
+    "difficulties": [
+      {
+        "name": "Jazz Star",
+        "stars": 4,
+        "notes_count": 1484,
+        "od": 7.6,
+        "duration": 230.7
+      }
+    ]
+  },
+  {
+    "folder": "2600104 Are We Still Young",
+    "title": "Are We Still Young",
+    "artist": "Grant feat. Juneau",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 216.0,
+    "difficulties": [
+      {
+        "name": "Growing Up is Optional",
+        "stars": 4,
+        "notes_count": 1275,
+        "od": 7.6,
+        "duration": 216.0
+      }
+    ]
+  },
+  {
+    "folder": "2608888 AscensiO",
+    "title": "Ascensi⏾",
+    "artist": "Raphiiel",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 508.6,
+    "difficulties": [
+      {
+        "name": "IllusiO Lament of the Unredeemed",
+        "stars": 4,
+        "notes_count": 10160,
+        "od": 7.0,
+        "duration": 508.6
+      }
+    ]
+  },
+  {
+    "folder": "2591197 Asgard (Game Ver.)",
+    "title": "Asgard (Game Ver.)",
+    "artist": "妖精帝國",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 100.7,
+    "difficulties": [
+      {
+        "name": "Cyy's Normal",
+        "stars": 4,
+        "notes_count": 679,
+        "od": 7.0,
+        "duration": 100.7
+      },
+      {
+        "name": "andryzx's Hard",
+        "stars": 4,
+        "notes_count": 968,
+        "od": 7.5,
+        "duration": 100.7
+      },
+      {
+        "name": "Insane",
+        "stars": 5,
+        "notes_count": 1252,
+        "od": 8.0,
+        "duration": 100.7
+      },
+      {
+        "name": "eZmmR's Humanoid",
+        "stars": 5,
+        "notes_count": 1569,
+        "od": 8.5,
+        "duration": 100.7
+      }
+    ]
+  },
+  {
+    "folder": "2588346 Believe (feat. Tsuyuri Karin)",
+    "title": "Believe (feat. つゆり花鈴)",
+    "artist": "P4koo",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 82.8,
+    "difficulties": [
+      {
+        "name": "Easy",
+        "stars": 3,
+        "notes_count": 230,
+        "od": 6.5,
+        "duration": 82.8
+      },
+      {
+        "name": "Azukkii's Normal",
+        "stars": 3,
+        "notes_count": 413,
+        "od": 7.0,
+        "duration": 82.8
+      },
+      {
+        "name": "Seitora's Hard",
+        "stars": 4,
+        "notes_count": 625,
+        "od": 7.5,
+        "duration": 82.8
+      },
+      {
+        "name": "Trust Yourself",
+        "stars": 5,
+        "notes_count": 754,
+        "od": 8.0,
+        "duration": 82.8
+      }
+    ]
+  },
+  {
+    "folder": "2610887 bloo cat, bloo",
+    "title": "bloo cat, bloo",
+    "artist": "linear ring",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 140.5,
+    "difficulties": [
+      {
+        "name": "szh's insane ouo",
+        "stars": 4,
+        "notes_count": 1120,
+        "od": 7.0,
+        "duration": 140.5
+      },
+      {
+        "name": "extra",
+        "stars": 4,
+        "notes_count": 1415,
+        "od": 7.4,
+        "duration": 140.5
+      },
+      {
+        "name": "^ -. -^ meow, woof u^ w^ u",
+        "stars": 4,
+        "notes_count": 1642,
+        "od": 6.8,
+        "duration": 140.5
+      }
+    ]
+  },
+  {
+    "folder": "2617920 Bluemark Canvas",
+    "title": "Bluemark Canvas",
+    "artist": "ミツキヨ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 133.6,
+    "difficulties": [
+      {
+        "name": "Vexxxx's Advanced",
+        "stars": 4,
+        "notes_count": 1043,
+        "od": 7.5,
+        "duration": 133.6
+      },
+      {
+        "name": "kokor0's Hard",
+        "stars": 5,
+        "notes_count": 1280,
+        "od": 7.8,
+        "duration": 133.6
+      },
+      {
+        "name": "Immersion",
+        "stars": 5,
+        "notes_count": 1858,
+        "od": 8.0,
+        "duration": 133.6
+      }
+    ]
+  },
+  {
+    "folder": "2631845 Body F10ating in the Zero Gravity Space",
+    "title": "Body F10ating in the Zero Gravity Space",
+    "artist": "かめりあ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 285.5,
+    "difficulties": [
+      {
+        "name": "Exit This Earth's Atomosphere",
+        "stars": 5,
+        "notes_count": 3785,
+        "od": 7.5,
+        "duration": 285.5
+      }
+    ]
+  },
+  {
+    "folder": "2609591 Catharticus ~ Herald angels sing",
+    "title": "Catharticus ~ Herald angels sing",
+    "artist": "DJ Raisei",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 401.7,
+    "difficulties": [
+      {
+        "name": "Omnes redeunt, illa manet",
+        "stars": 4,
+        "notes_count": 7200,
+        "od": 7.2,
+        "duration": 401.7
+      }
+    ]
+  },
+  {
+    "folder": "2598587 Cloud Nine",
+    "title": "Cloud Nine",
+    "artist": "Grant Bowtie",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 212.5,
+    "difficulties": [
+      {
+        "name": "Over the Moon",
+        "stars": 4,
+        "notes_count": 1641,
+        "od": 7.5,
+        "duration": 212.5
+      }
+    ]
+  },
+  {
+    "folder": "2603242 cold weather",
+    "title": "cold weather",
+    "artist": "glass beach",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 138.1,
+    "difficulties": [
+      {
+        "name": "4K Hard",
+        "stars": 5,
+        "notes_count": 1311,
+        "od": 7.8,
+        "duration": 138.1
+      },
+      {
+        "name": "4K I didn't miss the cold weather, I just missed",
+        "stars": 5,
+        "notes_count": 1663,
+        "od": 8.2,
+        "duration": 138.1
+      }
+    ]
+  },
+  {
+    "folder": "2614611 courage (TV Size)",
+    "title": "courage (TV Size)",
+    "artist": "戸松遥",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 92.1,
+    "difficulties": [
+      {
+        "name": "andryzx's Beginner",
+        "stars": 2,
+        "notes_count": 207,
+        "od": 6.0,
+        "duration": 92.1
+      },
+      {
+        "name": "Peachy's Easy",
+        "stars": 3,
+        "notes_count": 336,
+        "od": 6.5,
+        "duration": 92.1
+      },
+      {
+        "name": "Ferdi's Normal",
+        "stars": 3,
+        "notes_count": 493,
+        "od": 7.0,
+        "duration": 92.1
+      },
+      {
+        "name": "Sayana's Hard",
+        "stars": 4,
+        "notes_count": 715,
+        "od": 7.5,
+        "duration": 92.1
+      },
+      {
+        "name": "Syr's Insane",
+        "stars": 5,
+        "notes_count": 860,
+        "od": 8.0,
+        "duration": 92.1
+      },
+      {
+        "name": "Extra",
+        "stars": 5,
+        "notes_count": 980,
+        "od": 7.5,
+        "duration": 92.1
+      },
+      {
+        "name": "Onta's Zekken",
+        "stars": 5,
+        "notes_count": 1038,
+        "od": 7.5,
+        "duration": 92.1
+      },
+      {
+        "name": "Sleeping Knights",
+        "stars": 5,
+        "notes_count": 1214,
+        "od": 7.5,
+        "duration": 92.1
+      }
+    ]
+  },
+  {
+    "folder": "2600955 Daishibyo set 15 ~ Jinja no Atarashii Kaze",
+    "title": "Daishibyo set 15 〜 神社の新しい風",
+    "artist": "凛",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 96.2,
+    "difficulties": [
+      {
+        "name": "Normal",
+        "stars": 1,
+        "notes_count": 204,
+        "od": 4.5,
+        "duration": 96.2
+      },
+      {
+        "name": "Hard",
+        "stars": 3,
+        "notes_count": 340,
+        "od": 6.5,
+        "duration": 96.2
+      },
+      {
+        "name": "tapperruiii's Normal",
+        "stars": 3,
+        "notes_count": 549,
+        "od": 7.0,
+        "duration": 96.2
+      },
+      {
+        "name": "Lunatic",
+        "stars": 4,
+        "notes_count": 407,
+        "od": 8.0,
+        "duration": 96.2
+      },
+      {
+        "name": "tapperruiii's Hard",
+        "stars": 4,
+        "notes_count": 696,
+        "od": 7.5,
+        "duration": 96.2
+      },
+      {
+        "name": "tapperruiii's Insane",
+        "stars": 5,
+        "notes_count": 827,
+        "od": 8.0,
+        "duration": 96.2
+      }
+    ]
+  },
+  {
+    "folder": "2598405 DIAL LOOP",
+    "title": "DIAL LOOP",
+    "artist": "ePiaeon",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 191.0,
+    "difficulties": [
+      {
+        "name": "Azukkii's Hard",
+        "stars": 4,
+        "notes_count": 1544,
+        "od": 7.5,
+        "duration": 191.0
+      },
+      {
+        "name": "911, What's your emergency",
+        "stars": 5,
+        "notes_count": 1677,
+        "od": 8.0,
+        "duration": 191.0
+      }
+    ]
+  },
+  {
+    "folder": "2591350 EYES ON ME",
+    "title": "EYES ON ME",
+    "artist": "asteria",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 117.0,
+    "difficulties": [
+      {
+        "name": "CONCEPTE'S NORMAL",
+        "stars": 4,
+        "notes_count": 577,
+        "od": 7.5,
+        "duration": 117.0
+      },
+      {
+        "name": "XXX",
+        "stars": 4,
+        "notes_count": 894,
+        "od": 8.0,
+        "duration": 117.0
+      }
+    ]
+  },
+  {
+    "folder": "2598366 FAKE UP",
+    "title": "FAKE UP",
+    "artist": "ePiaeon",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 196.2,
+    "difficulties": [
+      {
+        "name": "Foxide's Advanced",
+        "stars": 3,
+        "notes_count": 1222,
+        "od": 7.0,
+        "duration": 196.2
+      },
+      {
+        "name": "Neon's Hard",
+        "stars": 4,
+        "notes_count": 1551,
+        "od": 7.5,
+        "duration": 196.2
+      },
+      {
+        "name": "Won't you praise me",
+        "stars": 5,
+        "notes_count": 1792,
+        "od": 8.0,
+        "duration": 196.2
+      }
+    ]
+  },
+  {
+    "folder": "2598441 Flashback (feat. RANASOL)",
+    "title": "Flashback (feat. RANASOL)",
+    "artist": "Andora",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 183.0,
+    "difficulties": [
+      {
+        "name": "Snapback",
+        "stars": 4,
+        "notes_count": 1486,
+        "od": 7.2,
+        "duration": 183.0
+      }
+    ]
+  },
+  {
+    "folder": "2601169 FRAGMENT. (feat. A.Dokuga)",
+    "title": "FRAGMENT. (feat. A.Dokuga)",
+    "artist": "P4koo",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 79.3,
+    "difficulties": [
+      {
+        "name": "AVEL'S EASY",
+        "stars": 2,
+        "notes_count": 236,
+        "od": 6.0,
+        "duration": 79.3
+      },
+      {
+        "name": "NORMAL",
+        "stars": 3,
+        "notes_count": 446,
+        "od": 6.5,
+        "duration": 79.3
+      },
+      {
+        "name": "HARD",
+        "stars": 4,
+        "notes_count": 639,
+        "od": 7.0,
+        "duration": 79.3
+      },
+      {
+        "name": "MIGHTY'S HYPER",
+        "stars": 5,
+        "notes_count": 843,
+        "od": 7.5,
+        "duration": 79.3
+      },
+      {
+        "name": "UCITYSM VS. JOHNO'S INSANE",
+        "stars": 5,
+        "notes_count": 1107,
+        "od": 8.0,
+        "duration": 79.3
+      },
+      {
+        "name": "FATE",
+        "stars": 5,
+        "notes_count": 1398,
+        "od": 8.5,
+        "duration": 79.3
+      }
+    ]
+  },
+  {
+    "folder": "2599383 Genre Police (feat. Lexi)",
+    "title": "Genre Police (feat. Lexi)",
+    "artist": "S3RL",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 196.6,
+    "difficulties": [
+      {
+        "name": "Insane",
+        "stars": 5,
+        "notes_count": 2041,
+        "od": 8.0,
+        "duration": 196.6
+      },
+      {
+        "name": "Extra",
+        "stars": 5,
+        "notes_count": 2541,
+        "od": 8.5,
+        "duration": 196.6
+      }
+    ]
+  },
+  {
+    "folder": "2600839 ha@ppy s@mmer v@c@tion!! (long ver.)",
+    "title": "ha@ppy s@mmer v@c@tion!! (long ver.)",
+    "artist": "ああああ + 翡乃イスカ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 228.1,
+    "difficulties": [
+      {
+        "name": "s@mmer get@w@y!!",
+        "stars": 5,
+        "notes_count": 2918,
+        "od": 8.0,
+        "duration": 228.1
+      }
+    ]
+  },
+  {
+    "folder": "2611208 I Wanna Go To China (Cut Ver.)",
+    "title": "I Wanna Go To China (Cut Ver.)",
+    "artist": "Joost & Chalky Wong",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 35.8,
+    "difficulties": [
+      {
+        "name": "Maiiy's Easy",
+        "stars": 3,
+        "notes_count": 142,
+        "od": 6.5,
+        "duration": 35.8
+      },
+      {
+        "name": "Miu's Normal",
+        "stars": 3,
+        "notes_count": 222,
+        "od": 7.0,
+        "duration": 35.8
+      },
+      {
+        "name": "Slowpoke's Hard",
+        "stars": 4,
+        "notes_count": 320,
+        "od": 7.5,
+        "duration": 35.8
+      },
+      {
+        "name": "Natsu's Insane",
+        "stars": 5,
+        "notes_count": 392,
+        "od": 8.0,
+        "duration": 35.8
+      },
+      {
+        "name": "Chinese Can Fly",
+        "stars": 5,
+        "notes_count": 476,
+        "od": 8.5,
+        "duration": 35.8
+      }
+    ]
+  },
+  {
+    "folder": "2612657 Internet Exploder",
+    "title": "Internet Exploder",
+    "artist": "Sunnexo",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 253.8,
+    "difficulties": [
+      {
+        "name": "getting DDOSed on MW2's OP",
+        "stars": 5,
+        "notes_count": 3019,
+        "od": 8.0,
+        "duration": 253.8
+      }
+    ]
+  },
+  {
+    "folder": "2589624 Jasmine",
+    "title": "Jasmine",
+    "artist": "KUN",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 237.2,
+    "difficulties": [
+      {
+        "name": "Just mine!",
+        "stars": 5,
+        "notes_count": 2938,
+        "od": 7.8,
+        "duration": 237.2
+      }
+    ]
+  },
+  {
+    "folder": "2608197 Luv-Lab-Poison 22ate!",
+    "title": "Luv*Lab*Poison 22ate!",
+    "artist": "t+pazolite",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 242.5,
+    "difficulties": [
+      {
+        "name": "Poo Po Po",
+        "stars": 5,
+        "notes_count": 4395,
+        "od": 8.5,
+        "duration": 242.5
+      }
+    ]
+  },
+  {
+    "folder": "2596710 Mare Aeterna",
+    "title": "Mare Aeterna",
+    "artist": "kuro",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 388.5,
+    "difficulties": [
+      {
+        "name": "Pelagic Apotheosis",
+        "stars": 5,
+        "notes_count": 5782,
+        "od": 7.4,
+        "duration": 388.5
+      }
+    ]
+  },
+  {
+    "folder": "2600298 Mirairo Rider (Japanese Ver.) (Game Ver.)",
+    "title": "Mirairo Rider (Japanese Ver.) (Game Ver.)",
+    "artist": "铁痕电台-MSR",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 94.5,
+    "difficulties": [
+      {
+        "name": "Easy",
+        "stars": 2,
+        "notes_count": 319,
+        "od": 6.0,
+        "duration": 94.5
+      },
+      {
+        "name": "Normal",
+        "stars": 3,
+        "notes_count": 679,
+        "od": 6.2,
+        "duration": 94.5
+      },
+      {
+        "name": "Hard",
+        "stars": 3,
+        "notes_count": 913,
+        "od": 6.4,
+        "duration": 94.5
+      },
+      {
+        "name": "Muses' Hyper",
+        "stars": 4,
+        "notes_count": 990,
+        "od": 6.6,
+        "duration": 94.5
+      },
+      {
+        "name": "Gsun's Insane",
+        "stars": 4,
+        "notes_count": 1131,
+        "od": 6.8,
+        "duration": 94.5
+      },
+      {
+        "name": "winter's Expert",
+        "stars": 4,
+        "notes_count": 1140,
+        "od": 7.0,
+        "duration": 94.5
+      },
+      {
+        "name": "Sweetie",
+        "stars": 4,
+        "notes_count": 1283,
+        "od": 7.2,
+        "duration": 94.5
+      }
+    ]
+  },
+  {
+    "folder": "2614227 Nivem City",
+    "title": "Nivem City",
+    "artist": "0 K",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 86.6,
+    "difficulties": [
+      {
+        "name": "nivemolicular",
+        "stars": 2,
+        "notes_count": 224,
+        "od": 6.0,
+        "duration": 86.6
+      }
+    ]
+  },
+  {
+    "folder": "2599137 Oak and Ash",
+    "title": "Oak and Ash",
+    "artist": "Fellowship",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 292.2,
+    "difficulties": [
+      {
+        "name": "Worthiness",
+        "stars": 5,
+        "notes_count": 4803,
+        "od": 8.0,
+        "duration": 292.2
+      }
+    ]
+  },
+  {
+    "folder": "2598432 Parodia Sonatina",
+    "title": "Parodia Sonatina",
+    "artist": "Ice",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 203.3,
+    "difficulties": [
+      {
+        "name": "Nicknem's Extra",
+        "stars": 4,
+        "notes_count": 2471,
+        "od": 7.3,
+        "duration": 203.3
+      },
+      {
+        "name": "Op. 1",
+        "stars": 4,
+        "notes_count": 2529,
+        "od": 6.5,
+        "duration": 203.3
+      },
+      {
+        "name": "Insane",
+        "stars": 5,
+        "notes_count": 2470,
+        "od": 8.0,
+        "duration": 203.3
+      }
+    ]
+  },
+  {
+    "folder": "2611638 Parodia Sonatina Var.II",
+    "title": "Parodia Sonatina Var.II",
+    "artist": "Ice",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 154.3,
+    "difficulties": [
+      {
+        "name": "Sey's Extra",
+        "stars": 4,
+        "notes_count": 1748,
+        "od": 7.0,
+        "duration": 154.3
+      },
+      {
+        "name": "Op. 2",
+        "stars": 4,
+        "notes_count": 1820,
+        "od": 6.5,
+        "duration": 154.3
+      },
+      {
+        "name": "Insane+",
+        "stars": 5,
+        "notes_count": 1838,
+        "od": 8.0,
+        "duration": 154.3
+      }
+    ]
+  },
+  {
+    "folder": "2599776 Pinata Break",
+    "title": "Pinata Break",
+    "artist": "FEM&M, BRN1NG BRAIN SOUND INDUSTRIES",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 227.4,
+    "difficulties": [
+      {
+        "name": "OK",
+        "stars": 5,
+        "notes_count": 3367,
+        "od": 8.5,
+        "duration": 227.4
+      }
+    ]
+  },
+  {
+    "folder": "2630052 PORTRAiT",
+    "title": "PORTRAiT",
+    "artist": "BUBBLE",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 221.6,
+    "difficulties": [
+      {
+        "name": "SELF REFLECTiON",
+        "stars": 4,
+        "notes_count": 2666,
+        "od": 7.3,
+        "duration": 221.6
+      }
+    ]
+  },
+  {
+    "folder": "2621493 Pretty Girl Rock",
+    "title": "Pretty Girl Rock",
+    "artist": "Keri Hilson",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 243.9,
+    "difficulties": [
+      {
+        "name": "Happy Birthday! Xiao Te",
+        "stars": 4,
+        "notes_count": 1864,
+        "od": 7.2,
+        "duration": 243.9
+      }
+    ]
+  },
+  {
+    "folder": "2623104 seraphim ii",
+    "title": "seraphim ii",
+    "artist": "Robin Callaway",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 243.5,
+    "difficulties": [
+      {
+        "name": "i saw an angel in the mirror",
+        "stars": 5,
+        "notes_count": 3577,
+        "od": 8.5,
+        "duration": 243.5
+      }
+    ]
+  },
+  {
+    "folder": "2588771 Shellshock (feat. Foreign Beggars) (Cut Ver.)",
+    "title": "Shellshock (feat. Foreign Beggars) (Cut Ver.)",
+    "artist": "Noisia",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 117.0,
+    "difficulties": [
+      {
+        "name": "Hard",
+        "stars": 3,
+        "notes_count": 685,
+        "od": 7.0,
+        "duration": 117.0
+      },
+      {
+        "name": "Menphiss' Insane",
+        "stars": 4,
+        "notes_count": 814,
+        "od": 7.5,
+        "duration": 117.0
+      },
+      {
+        "name": "Expert",
+        "stars": 5,
+        "notes_count": 992,
+        "od": 8.0,
+        "duration": 117.0
+      },
+      {
+        "name": "Extra",
+        "stars": 5,
+        "notes_count": 1248,
+        "od": 8.5,
+        "duration": 117.0
+      }
+    ]
+  },
+  {
+    "folder": "2599213 silly bnuy song",
+    "title": "silly bnuy song",
+    "artist": "endofsystem",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 72.8,
+    "difficulties": [
+      {
+        "name": "Easy Bunni",
+        "stars": 2,
+        "notes_count": 181,
+        "od": 6.0,
+        "duration": 72.8
+      },
+      {
+        "name": "soup3r's Normal Bunni",
+        "stars": 3,
+        "notes_count": 374,
+        "od": 6.5,
+        "duration": 72.8
+      },
+      {
+        "name": "Bunni bunni bunni bunni bunni! Bunni bunni bunni",
+        "stars": 4,
+        "notes_count": 617,
+        "od": 7.0,
+        "duration": 72.8
+      }
+    ]
+  },
+  {
+    "folder": "2588980 Sound Chimera",
+    "title": "Sound Chimera",
+    "artist": "Laur",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 308.9,
+    "difficulties": [
+      {
+        "name": "Tryambakam feat. Auros",
+        "stars": 5,
+        "notes_count": 4849,
+        "od": 7.6,
+        "duration": 308.9
+      }
+    ]
+  },
+  {
+    "folder": "2602154 Sports",
+    "title": "Sports",
+    "artist": "Beach Bunny",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 164.2,
+    "difficulties": [
+      {
+        "name": "Hard",
+        "stars": 5,
+        "notes_count": 1560,
+        "od": 8.0,
+        "duration": 164.2
+      },
+      {
+        "name": "Insane",
+        "stars": 5,
+        "notes_count": 2019,
+        "od": 8.0,
+        "duration": 164.2
+      },
+      {
+        "name": "Ambivalence",
+        "stars": 5,
+        "notes_count": 2323,
+        "od": 8.0,
+        "duration": 164.2
+      }
+    ]
+  },
+  {
+    "folder": "2613635 stresstest",
+    "title": "stresstest",
+    "artist": "yax03",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 301.1,
+    "difficulties": [
+      {
+        "name": "fortheworthy",
+        "stars": 5,
+        "notes_count": 2026,
+        "od": 10.0,
+        "duration": 301.1
+      },
+      {
+        "name": "tera's fortheboundless",
+        "stars": 5,
+        "notes_count": 6000,
+        "od": 8.0,
+        "duration": 301.1
+      }
+    ]
+  },
+  {
+    "folder": "2584471 Tarantella (feat. BlackY)",
+    "title": "Tarantella (feat. BlackY)",
+    "artist": "Risa Yuzuki",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 272.3,
+    "difficulties": [
+      {
+        "name": "Dance for Eternity",
+        "stars": 5,
+        "notes_count": 3038,
+        "od": 8.0,
+        "duration": 272.3
+      }
+    ]
+  },
+  {
+    "folder": "2599811 The Daybreak Will Never Come Again. (-rampagE- long vEr.)",
+    "title": "The Daybreak Will Never Come Again. (\"rampagE\" long vEr.)",
+    "artist": "seatrus",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 253.3,
+    "difficulties": [
+      {
+        "name": "This Is The Start",
+        "stars": 4,
+        "notes_count": 4276,
+        "od": 7.0,
+        "duration": 253.3
+      }
+    ]
+  },
+  {
+    "folder": "2630171 The proximity of our souls making to something",
+    "title": "The proximity of our souls making to something",
+    "artist": "ric3show3r feat. m4titann, Rio Momose, 4NK4K3",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 326.8,
+    "difficulties": [
+      {
+        "name": "Mirai no Hate, Shoujo o Matsu",
+        "stars": 4,
+        "notes_count": 4468,
+        "od": 7.3,
+        "duration": 326.8
+      }
+    ]
+  },
+  {
+    "folder": "2589471 The Whole Blue World",
+    "title": "The Whole Blue World",
+    "artist": "Ave Mujica",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 260.5,
+    "difficulties": [
+      {
+        "name": "Melancholy",
+        "stars": 5,
+        "notes_count": 3690,
+        "od": 8.0,
+        "duration": 260.5
+      }
+    ]
+  },
+  {
+    "folder": "2623957 Twin Bloom",
+    "title": "Twin Bloom",
+    "artist": "Gardens",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 424.9,
+    "difficulties": [
+      {
+        "name": "Aestivation",
+        "stars": 5,
+        "notes_count": 5810,
+        "od": 7.7,
+        "duration": 424.9
+      },
+      {
+        "name": "Ramification",
+        "stars": 5,
+        "notes_count": 6478,
+        "od": 7.7,
+        "duration": 424.9
+      }
+    ]
+  },
+  {
+    "folder": "2596058 Vacant Rhapsody",
+    "title": "Vacant Rhapsody",
+    "artist": "ぺのれり",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 323.7,
+    "difficulties": [
+      {
+        "name": "ethereal, then blossom",
+        "stars": 4,
+        "notes_count": 4568,
+        "od": 7.0,
+        "duration": 323.7
+      }
+    ]
+  },
+  {
+    "folder": "2610353 Wake Up Call",
+    "title": "Wake Up Call",
+    "artist": "Maroon 5",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 202.6,
+    "difficulties": [
+      {
+        "name": "Menphiss' Insane",
+        "stars": 5,
+        "notes_count": 2304,
+        "od": 8.0,
+        "duration": 202.6
+      },
+      {
+        "name": "Don't you care about me anymore",
+        "stars": 5,
+        "notes_count": 2972,
+        "od": 8.5,
+        "duration": 202.6
+      }
+    ]
+  },
+  {
+    "folder": "2598394 Weapon (feat. Baum) (Cut Ver.)",
+    "title": "Weapon (feat. Baum) (Cut Ver.)",
+    "artist": "Grant",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 163.3,
+    "difficulties": [
+      {
+        "name": "Hard",
+        "stars": 4,
+        "notes_count": 830,
+        "od": 7.5,
+        "duration": 163.3
+      },
+      {
+        "name": "Luminescence",
+        "stars": 4,
+        "notes_count": 1220,
+        "od": 7.5,
+        "duration": 163.3
+      }
+    ]
+  },
+  {
+    "folder": "2597846 You & aIzu",
+    "title": "You＆合図",
+    "artist": "音乃瀬奏",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 159.0,
+    "difficulties": [
+      {
+        "name": "Kanade Easy",
+        "stars": 2,
+        "notes_count": 429,
+        "od": 6.5,
+        "duration": 159.0
+      },
+      {
+        "name": "Kanade Normal",
+        "stars": 3,
+        "notes_count": 939,
+        "od": 7.0,
+        "duration": 159.0
+      },
+      {
+        "name": "Kanade Hard",
+        "stars": 4,
+        "notes_count": 1273,
+        "od": 7.5,
+        "duration": 159.0
+      },
+      {
+        "name": "Monday Morning Ikaw at Ako",
+        "stars": 5,
+        "notes_count": 1638,
+        "od": 8.0,
+        "duration": 159.0
+      }
+    ]
+  },
+  {
+    "folder": "2588492 ~GOLDENERNOCTURNE~",
+    "title": "~GOLDENERNOCTURNE~",
+    "artist": "777system",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 439.4,
+    "difficulties": [
+      {
+        "name": "Divine Retribution (w Cinelia)",
+        "stars": 4,
+        "notes_count": 7180,
+        "od": 7.2,
+        "duration": 439.4
+      }
+    ]
+  },
+  {
+    "folder": "2416151 NAKISO feat. Hatsune Miku - Retry Now",
+    "title": "いますぐ輪廻",
+    "artist": "なきそ feat. 初音ミク",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 122.6,
+    "difficulties": [
+      {
+        "name": "Easy",
+        "stars": 3,
+        "notes_count": 478,
+        "od": 6.5,
+        "duration": 122.6
+      },
+      {
+        "name": "Normal",
+        "stars": 3,
+        "notes_count": 606,
+        "od": 7.0,
+        "duration": 122.6
+      },
+      {
+        "name": "Advanced",
+        "stars": 4,
+        "notes_count": 753,
+        "od": 7.2,
+        "duration": 122.6
+      },
+      {
+        "name": "Kori's Hard",
+        "stars": 4,
+        "notes_count": 1114,
+        "od": 7.5,
+        "duration": 122.6
+      },
+      {
+        "name": "Duckys' Rebirth",
+        "stars": 5,
+        "notes_count": 1446,
+        "od": 8.0,
+        "duration": 122.6
+      }
+    ]
+  },
+  {
+    "folder": "2597037 Honma ni -Yada-",
+    "title": "ほんまに『ヤだ』",
+    "artist": "三Z",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 86.2,
+    "difficulties": [
+      {
+        "name": "Revv's Easy",
+        "stars": 3,
+        "notes_count": 258,
+        "od": 6.8,
+        "duration": 86.2
+      },
+      {
+        "name": "Normal",
+        "stars": 3,
+        "notes_count": 508,
+        "od": 7.0,
+        "duration": 86.2
+      },
+      {
+        "name": "Revv's Hard",
+        "stars": 4,
+        "notes_count": 713,
+        "od": 7.0,
+        "duration": 86.2
+      },
+      {
+        "name": "Insane",
+        "stars": 4,
+        "notes_count": 941,
+        "od": 7.3,
+        "duration": 86.2
+      },
+      {
+        "name": "Yada!",
+        "stars": 5,
+        "notes_count": 1043,
+        "od": 7.7,
+        "duration": 86.2
+      }
+    ]
+  },
+  {
+    "folder": "2586507 Masshiro na Yuki",
+    "title": "まっしろな雪",
+    "artist": "Halozy",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 345.4,
+    "difficulties": [
+      {
+        "name": "Shirogane Higan",
+        "stars": 5,
+        "notes_count": 3813,
+        "od": 7.5,
+        "duration": 345.4
+      }
+    ]
+  },
+  {
+    "folder": "2592336 Kiss no Hitotsu de (Short Ver.)",
+    "title": "キスのひとつで (Short Ver.)",
+    "artist": "佐咲紗花",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 105.4,
+    "difficulties": [
+      {
+        "name": "DH's Easy",
+        "stars": 3,
+        "notes_count": 320,
+        "od": 6.5,
+        "duration": 105.4
+      },
+      {
+        "name": "Syr's Normal",
+        "stars": 3,
+        "notes_count": 639,
+        "od": 7.0,
+        "duration": 105.4
+      },
+      {
+        "name": "eZmmR's Hard",
+        "stars": 4,
+        "notes_count": 805,
+        "od": 7.5,
+        "duration": 105.4
+      },
+      {
+        "name": "Mermaid Princess",
+        "stars": 5,
+        "notes_count": 1004,
+        "od": 8.0,
+        "duration": 105.4
+      }
+    ]
+  },
+  {
+    "folder": "2601060 Looping the Rooms feat. Hatsune Miku",
+    "title": "ループザルーム feat. 初音ミク",
+    "artist": "ルシノ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 134.1,
+    "difficulties": [
+      {
+        "name": "Hard",
+        "stars": 4,
+        "notes_count": 1365,
+        "od": 7.0,
+        "duration": 134.1
+      },
+      {
+        "name": "Insane",
+        "stars": 5,
+        "notes_count": 1601,
+        "od": 8.0,
+        "duration": 134.1
+      },
+      {
+        "name": "27-5",
+        "stars": 5,
+        "notes_count": 1772,
+        "od": 8.0,
+        "duration": 134.1
+      }
+    ]
+  },
+  {
+    "folder": "2616518 Resonant Musical Automaton of Twin Agates",
+    "title": "双硝瑪瑙ノ自鳴機巧",
+    "artist": "かめりあ vs. 上ノ瀬つかさ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 155.7,
+    "difficulties": [
+      {
+        "name": "Insane",
+        "stars": 4,
+        "notes_count": 1672,
+        "od": 7.0,
+        "duration": 155.7
+      },
+      {
+        "name": "Extra",
+        "stars": 4,
+        "notes_count": 2007,
+        "od": 7.0,
+        "duration": 155.7
+      },
+      {
+        "name": "Metamorphose",
+        "stars": 4,
+        "notes_count": 2416,
+        "od": 7.3,
+        "duration": 155.7
+      }
+    ]
+  },
+  {
+    "folder": "2600191 Daisuki -3 Zutto Eien ni -3 (TV Size)",
+    "title": "大好き♡ずっと永遠に♡ (TV Size)",
+    "artist": "恋太郎ファミリー",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 90.0,
+    "difficulties": [
+      {
+        "name": "Easy",
+        "stars": 3,
+        "notes_count": 371,
+        "od": 7.0,
+        "duration": 90.0
+      },
+      {
+        "name": "Normal",
+        "stars": 4,
+        "notes_count": 616,
+        "od": 7.2,
+        "duration": 90.0
+      },
+      {
+        "name": "Hard",
+        "stars": 5,
+        "notes_count": 863,
+        "od": 8.0,
+        "duration": 90.0
+      },
+      {
+        "name": "I Love Karane",
+        "stars": 5,
+        "notes_count": 1174,
+        "od": 8.0,
+        "duration": 90.0
+      }
+    ]
+  },
+  {
+    "folder": "2598606 Koi (TV Size)",
+    "title": "恋 (TV Size)",
+    "artist": "星野源",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 94.0,
+    "difficulties": [
+      {
+        "name": "Normal",
+        "stars": 3,
+        "notes_count": 407,
+        "od": 6.5,
+        "duration": 94.0
+      },
+      {
+        "name": "Sava's Advanced",
+        "stars": 3,
+        "notes_count": 548,
+        "od": 7.0,
+        "duration": 94.0
+      },
+      {
+        "name": "Sava's Hard",
+        "stars": 4,
+        "notes_count": 684,
+        "od": 7.5,
+        "duration": 94.0
+      },
+      {
+        "name": "True Love",
+        "stars": 5,
+        "notes_count": 803,
+        "od": 8.0,
+        "duration": 94.0
+      }
+    ]
+  },
+  {
+    "folder": "2595914 Dzwony na nieszpory",
+    "title": "晚祷的铃歌",
+    "artist": "HOYO-MiX",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 103.2,
+    "difficulties": [
+      {
+        "name": "Beginner",
+        "stars": 2,
+        "notes_count": 148,
+        "od": 6.2,
+        "duration": 103.2
+      },
+      {
+        "name": "Easy",
+        "stars": 2,
+        "notes_count": 260,
+        "od": 6.5,
+        "duration": 103.2
+      },
+      {
+        "name": "-Zell's Hope",
+        "stars": 3,
+        "notes_count": 459,
+        "od": 7.0,
+        "duration": 103.2
+      }
+    ]
+  },
+  {
+    "folder": "2620660 I Want You to Tell Me the Moon is Beautiful!",
+    "title": "月が綺麗ねと言われたい！",
+    "artist": "カササギ",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 147.2,
+    "difficulties": [
+      {
+        "name": "I Love U!",
+        "stars": 4,
+        "notes_count": 1194,
+        "od": 7.1,
+        "duration": 147.2
+      }
+    ]
+  },
+  {
+    "folder": "2611900 Peng You De Jiu (DJ Xiao Yu Er Remix)",
+    "title": "朋友的酒 (DJ小鱼儿版)",
+    "artist": "李晓杰",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 387.1,
+    "difficulties": [
+      {
+        "name": "Friend's Wine",
+        "stars": 5,
+        "notes_count": 5240,
+        "od": 7.8,
+        "duration": 387.1
+      }
+    ]
+  },
+  {
+    "folder": "2605585 Justice Breaker",
+    "title": "正義粉砕",
+    "artist": "Affected",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 218.4,
+    "difficulties": [
+      {
+        "name": "Dreamless",
+        "stars": 5,
+        "notes_count": 2467,
+        "od": 8.0,
+        "duration": 218.4
+      }
+    ]
+  },
+  {
+    "folder": "2634383 Sanzui",
+    "title": "氵 (サンズイ)",
+    "artist": "Kou!",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 174.1,
+    "difficulties": [
+      {
+        "name": "Nicknem's Fluvius",
+        "stars": 5,
+        "notes_count": 3271,
+        "od": 8.2,
+        "duration": 174.1
+      },
+      {
+        "name": "Cataracta",
+        "stars": 5,
+        "notes_count": 3702,
+        "od": 8.8,
+        "duration": 174.1
+      }
+    ]
+  },
+  {
+    "folder": "2588078 Ketsui no Uta (TV Size)",
+    "title": "決意の唄 (TV Size)",
+    "artist": "大原ゆい子",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 90.5,
+    "difficulties": [
+      {
+        "name": "Easy",
+        "stars": 3,
+        "notes_count": 300,
+        "od": 6.5,
+        "duration": 90.5
+      },
+      {
+        "name": "Sava's Normal",
+        "stars": 3,
+        "notes_count": 448,
+        "od": 7.0,
+        "duration": 90.5
+      },
+      {
+        "name": "Sava's Hard",
+        "stars": 4,
+        "notes_count": 618,
+        "od": 7.5,
+        "duration": 90.5
+      },
+      {
+        "name": "Journey of a Lifetime",
+        "stars": 5,
+        "notes_count": 742,
+        "od": 8.0,
+        "duration": 90.5
+      }
+    ]
+  },
+  {
+    "folder": "2593046 Gilded Runner",
+    "title": "流金疾馳",
+    "artist": "HOYO-MiX",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 245.4,
+    "difficulties": [
+      {
+        "name": "Fibonacci",
+        "stars": 4,
+        "notes_count": 2200,
+        "od": 7.5,
+        "duration": 245.4
+      }
+    ]
+  },
+  {
+    "folder": "2588509 Gray Zone",
+    "title": "無宗教クラブ",
+    "artist": "Parang",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 146.8,
+    "difficulties": [
+      {
+        "name": "Insane",
+        "stars": 4,
+        "notes_count": 1525,
+        "od": 7.5,
+        "duration": 146.8
+      },
+      {
+        "name": "Extra",
+        "stars": 5,
+        "notes_count": 1799,
+        "od": 8.0,
+        "duration": 146.8
+      },
+      {
+        "name": "Top Difficulty",
+        "stars": 5,
+        "notes_count": 2072,
+        "od": 8.0,
+        "duration": 146.8
+      }
+    ]
+  },
+  {
+    "folder": "2599410 shiragiku",
+    "title": "白菊 -shiragiku-",
+    "artist": "立秋",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 102.2,
+    "difficulties": [
+      {
+        "name": "easy",
+        "stars": 2,
+        "notes_count": 245,
+        "od": 6.5,
+        "duration": 102.2
+      },
+      {
+        "name": "normal",
+        "stars": 3,
+        "notes_count": 464,
+        "od": 7.0,
+        "duration": 102.2
+      },
+      {
+        "name": "hard",
+        "stars": 4,
+        "notes_count": 649,
+        "od": 7.5,
+        "duration": 102.2
+      },
+      {
+        "name": "insane",
+        "stars": 5,
+        "notes_count": 889,
+        "od": 8.0,
+        "duration": 102.2
+      },
+      {
+        "name": "expert",
+        "stars": 5,
+        "notes_count": 1059,
+        "od": 8.5,
+        "duration": 102.2
+      },
+      {
+        "name": "extreme",
+        "stars": 5,
+        "notes_count": 1079,
+        "od": 8.5,
+        "duration": 102.2
+      },
+      {
+        "name": "condolence",
+        "stars": 5,
+        "notes_count": 1097,
+        "od": 8.5,
+        "duration": 102.2
+      }
+    ]
+  },
+  {
+    "folder": "2602982 Qiu Ri Wu Yu",
+    "title": "秋日物语",
+    "artist": "布酱栗猫",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 184.4,
+    "difficulties": [
+      {
+        "name": "Aki Suki~",
+        "stars": 4,
+        "notes_count": 1014,
+        "od": 7.5,
+        "duration": 184.4
+      }
+    ]
+  },
+  {
+    "folder": "2593224 Hanatachi ni Kibou o (2020 Remaster)",
+    "title": "花たちに希望を (2020 Remaster)",
+    "artist": "Sound piercer feat. DAZBEE",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 172.0,
+    "difficulties": [
+      {
+        "name": "Beginner",
+        "stars": 2,
+        "notes_count": 273,
+        "od": 6.0,
+        "duration": 172.0
+      },
+      {
+        "name": "Easy",
+        "stars": 3,
+        "notes_count": 502,
+        "od": 6.5,
+        "duration": 172.0
+      },
+      {
+        "name": "Normal",
+        "stars": 3,
+        "notes_count": 888,
+        "od": 7.0,
+        "duration": 172.0
+      },
+      {
+        "name": "ZTactix's Advanced",
+        "stars": 4,
+        "notes_count": 1100,
+        "od": 7.2,
+        "duration": 172.0
+      },
+      {
+        "name": "lik_0's Hyper",
+        "stars": 4,
+        "notes_count": 1303,
+        "od": 7.4,
+        "duration": 172.0
+      },
+      {
+        "name": "Initial's Insane",
+        "stars": 4,
+        "notes_count": 1579,
+        "od": 7.6,
+        "duration": 172.0
+      },
+      {
+        "name": "Bandusty's Another",
+        "stars": 5,
+        "notes_count": 1751,
+        "od": 7.8,
+        "duration": 172.0
+      },
+      {
+        "name": "Karin's Expert",
+        "stars": 5,
+        "notes_count": 2030,
+        "od": 7.5,
+        "duration": 172.0
+      },
+      {
+        "name": "Subsolar Inflorescence",
+        "stars": 5,
+        "notes_count": 2222,
+        "od": 7.5,
+        "duration": 172.0
+      }
+    ]
+  },
+  {
+    "folder": "2598781 Lian Fan Nao Ye Rong Ru Tian Kong",
+    "title": "连烦恼也融入天空",
+    "artist": "塞壬唱片-MSR",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 169.6,
+    "difficulties": [
+      {
+        "name": "Trail's End. Wind's Rest",
+        "stars": 5,
+        "notes_count": 1835,
+        "od": 8.0,
+        "duration": 169.6
+      }
+    ]
+  },
+  {
+    "folder": "2588951 Nostalgic Finder (feat. Kotoha)",
+    "title": "追憶のファインダー (feat. Kotoha)",
+    "artist": "Imy",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 232.8,
+    "difficulties": [
+      {
+        "name": "[] _ )",
+        "stars": 4,
+        "notes_count": 2199,
+        "od": 7.3,
+        "duration": 232.8
+      }
+    ]
+  },
+  {
+    "folder": "2596119 Touryouka",
+    "title": "透靈蕐",
+    "artist": "かめりあ feat. ななひら",
+    "audio": "audio.ogg",
+    "bg": "bg.jpg",
+    "bg_fever": "bg_fever.jpg",
+    "duration": 269.6,
+    "difficulties": [
+      {
+        "name": "Flourish",
+        "stars": 5,
+        "notes_count": 4537,
+        "od": 7.4,
+        "duration": 269.6
+      }
+    ]
+  }
+]

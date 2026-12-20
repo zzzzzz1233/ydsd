@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b4lbh8uguf4pw"
+path="res://.godot/imported/audio.ogg-a42c8984deb2d1e3c374ae1140a66255.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2614611 courage (TV Size)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-a42c8984deb2d1e3c374ae1140a66255.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

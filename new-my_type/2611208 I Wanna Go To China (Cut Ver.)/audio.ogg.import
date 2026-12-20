@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b7g1pd37fobgx"
+path="res://.godot/imported/audio.ogg-d7792c80d79ad4ecd167acb4e2eda387.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2611208 I Wanna Go To China (Cut Ver.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-d7792c80d79ad4ecd167acb4e2eda387.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

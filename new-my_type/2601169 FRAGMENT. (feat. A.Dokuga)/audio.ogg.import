@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dpyh2jo4cut0c"
+path="res://.godot/imported/audio.ogg-b7d1965d516d133e95ec3ceafee57df9.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2601169 FRAGMENT. (feat. A.Dokuga)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-b7d1965d516d133e95ec3ceafee57df9.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

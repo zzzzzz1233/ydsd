@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bo4hgyjqctbjq"
+path="res://.godot/imported/audio.ogg-8ae4e4e87105507fd3724d9e6d09ff2f.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2623104 seraphim ii/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-8ae4e4e87105507fd3724d9e6d09ff2f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

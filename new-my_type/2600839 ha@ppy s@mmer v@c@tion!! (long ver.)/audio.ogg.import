@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c0spykrv2nlak"
+path="res://.godot/imported/audio.ogg-be18055175265dcad958f01b9cecd92d.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2600839 ha@ppy s@mmer v@c@tion!! (long ver.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-be18055175265dcad958f01b9cecd92d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://nk22jy3xxymi"
+path="res://.godot/imported/audio.ogg-0533938c0dbdf847bba9b9c6498b21be.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598394 Weapon (feat. Baum) (Cut Ver.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-0533938c0dbdf847bba9b9c6498b21be.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

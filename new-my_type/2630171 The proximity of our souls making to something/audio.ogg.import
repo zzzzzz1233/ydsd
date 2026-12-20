@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cf5yt68sft6m7"
+path="res://.godot/imported/audio.ogg-e0919e9a8a1d8857eb6106cc04cb581c.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2630171 The proximity of our souls making to something/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-e0919e9a8a1d8857eb6106cc04cb581c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

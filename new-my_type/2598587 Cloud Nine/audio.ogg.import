@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c6w1g8jla17at"
+path="res://.godot/imported/audio.ogg-4e17f9d589b7d4159ed1f0cf91fea86f.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598587 Cloud Nine/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-4e17f9d589b7d4159ed1f0cf91fea86f.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

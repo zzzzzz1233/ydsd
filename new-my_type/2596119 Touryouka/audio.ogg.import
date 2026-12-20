@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bck8i8c7050ar"
+path="res://.godot/imported/audio.ogg-e9203ec8ba7c26d94b70c86f9737f36d.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2596119 Touryouka/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-e9203ec8ba7c26d94b70c86f9737f36d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

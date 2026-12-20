@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://diff_card.gd" id="1_card"]
+
+[node name="DiffCard" type="Button"]
+custom_minimum_size = Vector2(360, 172)
+offset_right = 360.0
+offset_bottom = 172.0
+focus_mode = 0
+script = ExtResource("1_card")

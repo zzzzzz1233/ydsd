@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dsjgpt6xjp1wp"
+path="res://.godot/imported/audio.ogg-3a05fb2e6e36af9941b4ea951f1b0033.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2611900 Peng You De Jiu (DJ Xiao Yu Er Remix)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-3a05fb2e6e36af9941b4ea951f1b0033.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

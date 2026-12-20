@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bb3wq2xx3xfd0"
+path="res://.godot/imported/audio.ogg-e061b06cc17f2f3edbe8b87c1b3846b5.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2613635 stresstest/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-e061b06cc17f2f3edbe8b87c1b3846b5.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

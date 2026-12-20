@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://note.gd" id="1_note"]
+[ext_resource type="Texture2D" path="res://assets/notes/note_0.png" id="2_note_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_note"]
+radius = 40.0
+
+[node name="Note" type="Node2D"]
+script = ExtResource("1_note")
+note_texture = ExtResource("2_note_tex")
+
+[node name="Body" type="Sprite2D" parent="."]
+texture_filter = 1
+
+[node name="HitArea" type="Area2D" parent="."]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea"]
+shape = SubResource("CircleShape2D_note")
+disabled = true

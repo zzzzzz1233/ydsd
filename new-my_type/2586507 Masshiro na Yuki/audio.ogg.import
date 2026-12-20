@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bicrvelj0mr1j"
+path="res://.godot/imported/audio.ogg-66323ba6a24d4a165e76238e6d2d0075.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2586507 Masshiro na Yuki/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-66323ba6a24d4a165e76238e6d2d0075.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

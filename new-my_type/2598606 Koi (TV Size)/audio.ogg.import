@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://rnblhsfl1dyk"
+path="res://.godot/imported/audio.ogg-58aef99421aed8ec4d25c5887cb67caf.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598606 Koi (TV Size)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-58aef99421aed8ec4d25c5887cb67caf.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cqruqifpo5b04"
+path="res://.godot/imported/audio.ogg-4f3ecaf0b77492f33b2046c0b17a3a21.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598781 Lian Fan Nao Ye Rong Ru Tian Kong/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-4f3ecaf0b77492f33b2046c0b17a3a21.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dxtwacq4d4ipe"
+path="res://.godot/imported/audio.ogg-e63d0def25a08cb9a1dd7fd187f0f77b.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2584471 Tarantella (feat. BlackY)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-e63d0def25a08cb9a1dd7fd187f0f77b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cdc2jcsl4ghhq"
+path="res://.godot/imported/audio.ogg-d57961626841127053f90760aef70381.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2588980 Sound Chimera/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-d57961626841127053f90760aef70381.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

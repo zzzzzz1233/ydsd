@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bqulorbfubg0r"
+path="res://.godot/imported/audio.ogg-34a2c8f4e70f161a5fc65daa2db634a0.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598405 DIAL LOOP/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-34a2c8f4e70f161a5fc65daa2db634a0.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

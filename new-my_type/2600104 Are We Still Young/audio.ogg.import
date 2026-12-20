@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bgca0ok4wnvmj"
+path="res://.godot/imported/audio.ogg-06828bacaa95e83e4e807198a25879e0.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2600104 Are We Still Young/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-06828bacaa95e83e4e807198a25879e0.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

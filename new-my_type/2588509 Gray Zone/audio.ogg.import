@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://dmdfgnlebhh7k"
+path="res://.godot/imported/audio.ogg-a525b45abc6d560c6ec818f01ed8fc04.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2588509 Gray Zone/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-a525b45abc6d560c6ec818f01ed8fc04.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

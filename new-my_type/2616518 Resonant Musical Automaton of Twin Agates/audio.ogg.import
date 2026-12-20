@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://j3c0ol8feupm"
+path="res://.godot/imported/audio.ogg-28d63548da21ce0b3fbe5322f3d9cad5.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2616518 Resonant Musical Automaton of Twin Agates/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-28d63548da21ce0b3fbe5322f3d9cad5.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

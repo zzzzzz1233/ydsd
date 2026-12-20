@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cdctvge2xvanq"
+path="res://.godot/imported/audio.ogg-1c4bea3b57ac5fb5bacf10c3ee3b6331.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2598432 Parodia Sonatina/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-1c4bea3b57ac5fb5bacf10c3ee3b6331.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

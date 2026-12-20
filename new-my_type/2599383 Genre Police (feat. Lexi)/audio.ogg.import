@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://btd623jlaq2lx"
+path="res://.godot/imported/audio.ogg-ecc050b70f6b9e196bdcab8b6285cdad.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2599383 Genre Police (feat. Lexi)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-ecc050b70f6b9e196bdcab8b6285cdad.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

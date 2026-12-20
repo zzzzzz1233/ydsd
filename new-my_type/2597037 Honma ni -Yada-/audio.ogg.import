@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bd3286e82h3i4"
+path="res://.godot/imported/audio.ogg-555a807dcbc96ce6faebd7235a64a452.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2597037 Honma ni -Yada-/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-555a807dcbc96ce6faebd7235a64a452.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

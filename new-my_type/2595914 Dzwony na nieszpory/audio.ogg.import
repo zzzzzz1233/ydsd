@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cjipvs2f82vak"
+path="res://.godot/imported/audio.ogg-df462926a7012815a66becacf4f17815.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2595914 Dzwony na nieszpory/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-df462926a7012815a66becacf4f17815.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

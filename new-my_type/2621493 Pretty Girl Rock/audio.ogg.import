@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://sfakawo7sgtv"
+path="res://.godot/imported/audio.ogg-28d361dec13d015744110acc5e83d608.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2621493 Pretty Girl Rock/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-28d361dec13d015744110acc5e83d608.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

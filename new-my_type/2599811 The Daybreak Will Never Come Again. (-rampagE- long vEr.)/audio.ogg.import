@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cawylntwdeex3"
+path="res://.godot/imported/audio.ogg-fcc85c013c598df132853663249c0beb.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2599811 The Daybreak Will Never Come Again. (-rampagE- long vEr.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-fcc85c013c598df132853663249c0beb.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

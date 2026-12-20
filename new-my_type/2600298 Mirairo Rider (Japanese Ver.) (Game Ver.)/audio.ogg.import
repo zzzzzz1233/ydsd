@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bdy78a2e8fny6"
+path="res://.godot/imported/audio.ogg-65bcf12ecd2d2b08fccd3fbe6fbfe5aa.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2600298 Mirairo Rider (Japanese Ver.) (Game Ver.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-65bcf12ecd2d2b08fccd3fbe6fbfe5aa.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

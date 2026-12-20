@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bvsdq3qom0gsj"
+path="res://.godot/imported/audio.ogg-69d629638babb7d7afb15ea75d6e3230.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2608197 Luv-Lab-Poison 22ate!/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-69d629638babb7d7afb15ea75d6e3230.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

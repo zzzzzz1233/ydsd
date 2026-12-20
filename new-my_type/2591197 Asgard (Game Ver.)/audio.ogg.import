@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://w8ubl2wd18hs"
+path="res://.godot/imported/audio.ogg-983687e4bc8e4928a21f07c6f8a2d731.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2591197 Asgard (Game Ver.)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-983687e4bc8e4928a21f07c6f8a2d731.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

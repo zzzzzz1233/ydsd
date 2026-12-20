@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://co51rbucqs205"
+path="res://.godot/imported/audio.ogg-f175088a6317b5b2142b2c0daa7cbc03.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2601060 Looping the Rooms feat. Hatsune Miku/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-f175088a6317b5b2142b2c0daa7cbc03.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cqfy86rqlquqb"
+path="res://.godot/imported/audio.ogg-26a2efd878d13c543b53f2ad01ee8111.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2588078 Ketsui no Uta (TV Size)/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-26a2efd878d13c543b53f2ad01ee8111.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

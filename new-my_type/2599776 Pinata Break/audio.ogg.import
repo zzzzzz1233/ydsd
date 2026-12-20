@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cdg6bf5lxrn4o"
+path="res://.godot/imported/audio.ogg-05a5c66f0aee9d9264e0586c6aae67cf.oggvorbisstr"
+
+[deps]
+
+source_file="res://new-my_type/2599776 Pinata Break/audio.ogg"
+dest_files=["res://.godot/imported/audio.ogg-05a5c66f0aee9d9264e0586c6aae67cf.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
