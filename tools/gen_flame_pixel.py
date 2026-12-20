@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""像素风火焰 4 帧（参考《乐动时代》命中时从判定盘中心向上升起的黄色火焰）。
+"""乐动时代风格高分辨率像素火焰 5 帧。
 
-低分辨率 64x96 逐像素绘制后用 NEAREST 放大到 128x192，保持硬边像素块：
-  - 深色像素描边
-  - 橙红外焰 / 亮黄主体 / 浅黄焰心
-  - 4 帧火舌高度与摆动逐帧变化，形成向上跃升的循环
-输出 assets/fx/flame_0..3.png
+参考《乐动时代》命中判定盘时在盘面正上方升起的金黄色卡通火焰：
+  - 逻辑像素 96x144，2x NEAREST 输出 192x288（比旧版 64x96 细腻，但保留清晰像素块）
+  - 5 帧火舌摇摆/跃升循环
+  - 深色像素描边 + 橙红外焰 + 金黄主体 + 浅黄焰心
+  - 底部为圆弧收口，不出现被截断的平底横线
+输出 assets/fx/flame_0..4.png
 """
 import os
 
@@ -16,43 +17,68 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FX = os.path.join(ROOT, "assets", "fx")
 os.makedirs(FX, exist_ok=True)
 
-LW, LH = 64, 96
-BASE_Y = LH - 1  # 火焰底部画到贴图最底边，由判定盘盖住，避免出现截断平边
+LW, LH = 96, 144
+CX = 48.0
+BASE_Y = 138
+BASE_HALF = 25.0
+
+OUTLINE = (24, 12, 4, 255)
+OUTER = (255, 108, 6, 255)
+MAIN = (255, 207, 0, 255)
+CORE = (255, 246, 150, 255)
+HOT = (255, 255, 228, 255)
+
+# 每帧 7 条火舌：(中心x偏移, 半宽, 高度)
+FRAMES = [
+    [(0, 12, 92), (-10, 8, 68), (10, 8, 74), (-19, 7, 46), (19, 7, 52), (-27, 5, 28), (27, 5, 32)],
+    [(1, 12, 100), (-11, 8, 78), (9, 8, 62), (-20, 7, 54), (18, 7, 44), (-28, 5, 34), (26, 5, 26)],
+    [(-1, 12, 86), (-9, 8, 80), (11, 8, 70), (-18, 7, 60), (20, 7, 54), (-26, 5, 40), (28, 5, 30)],
+    [(0, 12, 98), (-12, 8, 62), (8, 8, 84), (-20, 7, 44), (17, 7, 58), (-27, 5, 26), (27, 5, 38)],
+    [(1, 12, 90), (-9, 8, 72), (12, 8, 78), (-18, 7, 52), (21, 7, 48), (-25, 5, 36), (29, 5, 34)],
+]
+
+SPARKS = [
+    [(-18, 20, 2), (17, 14, 2), (-4, 4, 1)],
+    [(-22, 12, 2), (20, 20, 2), (5, 2, 1), (-10, 30, 1)],
+    [(-16, 8, 2), (22, 10, 2), (-24, 28, 1), (8, 3, 1)],
+    [(-20, 16, 2), (16, 6, 2), (24, 26, 1)],
+    [(-14, 6, 2), (21, 14, 2), (-3, 2, 1), (12, 26, 1)],
+]
 
 
-def silhouette_top(tongues, base_half=25, base_dome=15):
+def top_profile(tongues, height_scale=1.0, width_scale=1.0):
+    """按火舌返回每一列的最高点 y。"""
     top = np.full(LW, BASE_Y, dtype=np.float32)
-    xs = np.arange(LW, dtype=np.float32)
     # 底部圆润火座
     for x in range(LW):
-        d = abs(x - 32.0) / base_half
-        if d < 1.0:
-            top[x] = BASE_Y - base_dome * (1.0 - d * d) ** 0.5
+        dx = abs(x - CX)
+        if dx < BASE_HALF:
+            top[x] = BASE_Y - 20.0 * (1.0 - (dx / BASE_HALF) ** 2) ** 0.5
     # 火舌
-    for cx, hw, h in tongues:
+    for ox, hw0, h0 in tongues:
+        cx = CX + ox
+        hw = hw0 * width_scale
+        h = h0 * height_scale
         for x in range(LW):
             d = abs(x - cx) / hw
             if d < 1.0:
-                t = BASE_Y - h * (1.0 - d ** 1.6) ** 0.85
+                t = BASE_Y - h * (1.0 - d ** 1.45) ** 0.9
                 if t < top[x]:
                     top[x] = t
     return top
 
 
-def build_mask(top, scale_h=1.0, scale_w=1.0, center=32.0, max_y=BASE_Y):
+def build_mask(top, height_scale=1.0, width_scale=1.0):
     mask = np.zeros((LH, LW), dtype=bool)
     for x in range(LW):
-        # 宽度收窄：按离中心距离缩放对应高度
-        cx = center + (x - center) / max(0.01, scale_w)
-        xi = int(round(cx))
-        if xi < 0 or xi >= LW:
+        dx = abs(x - CX)
+        if dx > BASE_HALF * width_scale:
             continue
-        t = BASE_Y - (BASE_Y - top[xi]) * scale_h
+        t = BASE_Y - (BASE_Y - top[x]) * height_scale
         y0 = max(0, int(np.floor(t)))
-        # 火焰底部做成圆弧收口，避免露出平直的截断边
-        d = abs(x - 32.0) / 25.0
-        y1 = BASE_Y - int(round(10.0 * min(1.0, d) ** 4))
-        y1 = min(LH - 1, min(max_y, y1))
+        # 圆弧底部：越靠两侧底边越高，避免平直截断线
+        d = min(1.0, abs(x - CX) / (BASE_HALF * width_scale))
+        y1 = BASE_Y - int(round(16.0 * d ** 4))
         if y1 >= y0:
             mask[y0:y1 + 1, x] = True
     return mask
@@ -74,43 +100,38 @@ def dilate(mask, r=1):
     return out
 
 
-# 每帧火舌参数：(中心x, 半宽, 高度)
-FRAMES = [
-    [(32, 12, 72), (19, 8, 44), (45, 8, 50), (10, 6, 26), (54, 6, 30)],
-    [(33, 12, 80), (20, 8, 52), (44, 8, 40), (9, 6, 32), (55, 6, 22)],
-    [(31, 12, 66), (18, 8, 54), (46, 8, 46), (11, 6, 34), (53, 6, 28)],
-    [(32, 12, 78), (21, 8, 40), (45, 8, 56), (10, 6, 24), (54, 6, 34)],
-]
-
-OUTLINE = (24, 14, 6, 255)
-OUTER = (255, 104, 12, 255)
-MAIN = (255, 214, 0, 255)
-CORE = (255, 249, 172, 255)
-
 for fi, tongues in enumerate(FRAMES):
-    top = silhouette_top(tongues)
-    outer = build_mask(top, 1.0, 1.0)
-    main = build_mask(top, 0.80, 0.86) & outer
-    core = build_mask(top, 0.55, 0.62) & main
-    outline = dilate(outer, 2) & (~outer)
+    top_outer = top_profile(tongues, 1.0, 1.0)
+    top_main = top_profile(tongues, 0.84, 0.86)
+    top_core = top_profile(tongues, 0.60, 0.64)
+    top_hot = top_profile(tongues, 0.38, 0.42)
 
-    # 像素画布
+    outer = build_mask(top_outer, 1.0, 1.0)
+    main = build_mask(top_main, 1.0, 1.0) & outer
+    core = build_mask(top_core, 1.0, 1.0) & outer
+    hot = build_mask(top_hot, 1.0, 1.0) & outer
+    outline = dilate(outer, 1) & (~outer)
+
     arr = np.zeros((LH, LW, 4), dtype=np.uint8)
     arr[outline] = OUTLINE
     arr[outer] = OUTER
     arr[main] = MAIN
     arr[core] = CORE
+    arr[hot] = HOT
 
-    # 零散火星像素（向上飘）
-    sparks = {
-        0: [(26, 14, 2), (40, 8, 2)],
-        1: [(24, 6, 2), (41, 16, 2), (34, 4, 1)],
-        2: [(22, 10, 2), (43, 6, 2), (30, 2, 1)],
-        3: [(27, 4, 2), (39, 10, 2), (46, 18, 1)],
-    }[fi]
-    for sx, sy, ss in sparks:
-        arr[sy:sy + ss, sx:sx + ss] = MAIN if ss > 1 else OUTER
+    # 像素火星
+    for sx, sy, ss in SPARKS[fi]:
+        px = int(CX + sx)
+        if 0 <= px < LW and 0 <= sy < LH:
+            arr[sy:sy + ss, px:px + ss] = MAIN if ss > 1 else OUTER
 
-    img = Image.fromarray(arr, "RGBA").resize((128, 192), Image.NEAREST)
+    img = Image.fromarray(arr, "RGBA").resize((LW * 2, LH * 2), Image.NEAREST)
     img.save(os.path.join(FX, "flame_%d.png" % fi))
-print("pixel flames generated ->", FX)
+
+# 清理旧的第 5 帧以后残留（如有）
+for old in range(len(FRAMES), 8):
+    p = os.path.join(FX, "flame_%d.png" % old)
+    if os.path.exists(p):
+        os.remove(p)
+
+print("hi-res pixel flames generated (5 frames) ->", FX)

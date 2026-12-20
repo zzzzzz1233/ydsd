@@ -155,7 +155,7 @@ var _flames: Array = []
 var _flame_age: Array = []
 var _flame_lane: Array = []
 var _flame_scale: Array = []
-var _flame_dur := 0.32
+var _flame_dur := 0.36
 var _glows: Array = []
 var _glow_age: Array = []
 var _glow_lane: Array = []
@@ -265,7 +265,7 @@ func _load_textures() -> void:
 	_pad_press = load(PAD_TEX_PRESS)
 	_glow_tex = load(GLOW_TEX)
 	_flame_tex.clear()
-	for i in 4:
+	for i in 5:
 		var ft: Texture2D = load(FLAME_TEX % i)
 		if ft != null:
 			_flame_tex.append(ft)
@@ -452,7 +452,8 @@ func _build_effects() -> void:
 		s.texture = _flame_tex[i % _flame_tex.size()] if not _flame_tex.is_empty() else null
 		s.visible = false
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		s.z_index = 0
+		# 与判定盘同层但后加入 => 绘制在判定盘之上，遮在音符层之下
+		s.z_index = 1
 		_lane_layer.add_child(s)
 		_flames.append(s)
 		_flame_age.append(-1.0)
@@ -493,34 +494,34 @@ func _build_hud() -> void:
 		_hud.add_child(r)
 		_miss_edges.append(r)
 
-	_score_cap = _mk_label("SCORE", 11, Color("#7fd6ff"), 2)
+	_score_cap = _mk_label("SCORE", 12, Color("#7fd6ff"), 3)
 	_score_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_score_cap)
-	_score_label = _mk_label("0000000", 22, Color("#ffffff"), 5)
+	_score_label = _mk_label("0000000", 38, Color("#ffffff"), 7)
 	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_score_label)
-	_time_label = _mk_label("0:00", 11, Color("#a9c1e0"), 3)
+	_time_label = _mk_label("0:00", 12, Color("#a9c1e0"), 3)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_time_label)
 
 	# 顶部中央：COMBO! + 数字
-	_combo_cap = _mk_label("COMBO!", 15, Color("#6fd6ff"), 4)
+	_combo_cap = _mk_label("COMBO!", 20, Color("#58d8ff"), 6)
 	_hud.add_child(_combo_cap)
-	_combo_num = _mk_label("", 34, Color("#ffffff"), 7)
+	_combo_num = _mk_label("", 56, Color("#ffffff"), 10, Color(0.02, 0.12, 0.35, 0.85))
 	_hud.add_child(_combo_num)
 
 	# 倍率
-	_mult_label = _mk_label("", 22, Color("#ff5fb0"), 5)
+	_mult_label = _mk_label("", 28, Color("#ff5fb0"), 6)
 	_hud.add_child(_mult_label)
 
 	# MAX 准确率
-	_acc_cap = _mk_label("MAX", 11, Color("#ffe08a"), 3)
+	_acc_cap = _mk_label("MAX", 12, Color("#ffe08a"), 4)
 	_hud.add_child(_acc_cap)
-	_acc_label = _mk_label("100%", 22, Color("#c8efff"), 5)
+	_acc_label = _mk_label("100%", 28, Color("#c8efff"), 6)
 	_hud.add_child(_acc_label)
 
 	# FEVER 提示
-	_fever_banner = _mk_label("FEVER!!", 14, Color("#ffd75e"), 4, Color(0.25, 0.08, 0.0, 0.9))
+	_fever_banner = _mk_label("FEVER!!", 16, Color("#ffd75e"), 4, Color(0.25, 0.08, 0.0, 0.9))
 	_fever_banner.visible = false
 	_hud.add_child(_fever_banner)
 
@@ -529,7 +530,8 @@ func _build_hud() -> void:
 	_hud.add_child(_countdown_label)
 
 	# 判定字：全屏只有一个，居中显示，每次打击原地刷新（PERFECT / GREAT / GOOD / MISS）
-	_center_pop = _mk_label("", 40, Color.WHITE, 8)
+	_center_pop = _mk_label("", 46, Color.WHITE, 9, Color(0.0, 0.05, 0.16, 0.9))
+	_center_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_center_pop.visible = false
 	_hud.add_child(_center_pop)
 
@@ -780,49 +782,49 @@ func _apply_layout() -> void:
 		if t != null:
 			_pads[i].scale = Vector2.ONE * (pad_d / float(t.get_width()))
 
-	# --- HUD 位置（全部缩小，贴近原版紧凑 HUD） ---
-	_score_cap.position = Vector2(_px(26), _px(8))
-	_score_cap.add_theme_font_size_override("font_size", int(_px(11)))
-	_score_label.position = Vector2(_px(26), _px(20))
-	_score_label.add_theme_font_size_override("font_size", int(_px(23)))
-	_time_label.position = Vector2(_px(26), _px(52))
-	_time_label.add_theme_font_size_override("font_size", int(_px(11)))
+	# --- HUD 位置（左上大号分数 / 顶部醒目 COMBO，参考乐动时代原版） ---
+	_score_cap.position = Vector2(_px(26), _px(4))
+	_score_cap.add_theme_font_size_override("font_size", int(_px(12)))
+	_score_label.position = Vector2(_px(26), _px(16))
+	_score_label.add_theme_font_size_override("font_size", int(_px(38)))
+	_time_label.position = Vector2(_px(26), _px(64))
+	_time_label.add_theme_font_size_override("font_size", int(_px(12)))
 
 	_combo_cap.offset_left = 0
 	_combo_cap.offset_right = size.x
-	_combo_cap.offset_top = _px(2)
-	_combo_cap.offset_bottom = _px(26)
-	_combo_cap.add_theme_font_size_override("font_size", int(_px(15)))
+	_combo_cap.offset_top = _px(0)
+	_combo_cap.offset_bottom = _px(32)
+	_combo_cap.add_theme_font_size_override("font_size", int(_px(20)))
 	_combo_num.offset_left = 0
 	_combo_num.offset_right = size.x
-	_combo_num.offset_top = _px(20)
-	_combo_num.offset_bottom = _px(66)
-	_combo_num.add_theme_font_size_override("font_size", int(_px(34)))
-	_combo_num.pivot_offset = Vector2(size.x * 0.5, _px(22))
+	_combo_num.offset_top = _px(22)
+	_combo_num.offset_bottom = _px(94)
+	_combo_num.add_theme_font_size_override("font_size", int(_px(56)))
+	_combo_num.pivot_offset = Vector2(size.x * 0.5, _px(36))
 
 	_mult_label.offset_left = 0
 	_mult_label.offset_right = size.x
-	_mult_label.offset_top = _px(62)
-	_mult_label.offset_bottom = _px(94)
-	_mult_label.add_theme_font_size_override("font_size", int(_px(22)))
-	_mult_label.pivot_offset = Vector2(size.x * 0.5, _px(14))
+	_mult_label.offset_top = _px(88)
+	_mult_label.offset_bottom = _px(122)
+	_mult_label.add_theme_font_size_override("font_size", int(_px(28)))
+	_mult_label.pivot_offset = Vector2(size.x * 0.5, _px(18))
 
 	_acc_cap.offset_left = 0
 	_acc_cap.offset_right = size.x
-	_acc_cap.offset_top = _px(96)
-	_acc_cap.offset_bottom = _px(114)
-	_acc_cap.add_theme_font_size_override("font_size", int(_px(11)))
+	_acc_cap.offset_top = _px(124)
+	_acc_cap.offset_bottom = _px(146)
+	_acc_cap.add_theme_font_size_override("font_size", int(_px(12)))
 	_acc_label.offset_left = 0
 	_acc_label.offset_right = size.x
-	_acc_label.offset_top = _px(110)
-	_acc_label.offset_bottom = _px(144)
-	_acc_label.add_theme_font_size_override("font_size", int(_px(22)))
+	_acc_label.offset_top = _px(148)
+	_acc_label.offset_bottom = _px(188)
+	_acc_label.add_theme_font_size_override("font_size", int(_px(28)))
 
 	_fever_banner.offset_left = 0
 	_fever_banner.offset_right = size.x
-	_fever_banner.offset_top = _px(146)
-	_fever_banner.offset_bottom = _px(172)
-	_fever_banner.add_theme_font_size_override("font_size", int(_px(14)))
+	_fever_banner.offset_top = _px(190)
+	_fever_banner.offset_bottom = _px(218)
+	_fever_banner.add_theme_font_size_override("font_size", int(_px(16)))
 
 	_countdown_label.offset_left = 0
 	_countdown_label.offset_right = size.x
@@ -846,12 +848,13 @@ func _apply_layout() -> void:
 	_hint_label.offset_top = size.y - _px(24)
 	_hint_label.offset_bottom = size.y - _px(8)
 
-	_center_pop.offset_left = 0
+	# 判定字：暂时放到左上角（分数下方），左对齐、不挡中间音符
+	_center_pop.offset_left = _px(30)
 	_center_pop.offset_right = size.x
-	_center_pop.offset_top = size.y * 0.40
-	_center_pop.offset_bottom = size.y * 0.40 + _px(70.0)
-	_center_pop.add_theme_font_size_override("font_size", int(_px(40.0)))
-	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
+	_center_pop.offset_top = _px(100)
+	_center_pop.offset_bottom = _px(164)
+	_center_pop.add_theme_font_size_override("font_size", int(_px(44.0)))
+	_center_pop.pivot_offset = Vector2(_px(18.0), _px(30.0))
 
 	var e := _px(26.0)
 	_miss_edges[0].position = Vector2(0, 0)
@@ -1525,11 +1528,12 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	_flame_scale[idx] = pad_d * (1.06 if _fever_active else 0.90) / 128.0
+	# 新贴图 192x288：火焰宽约 0.92 个判定盘，底部圆座压在盘面中心，向上跃起
+	_flame_scale[idx] = pad_d * (1.36 if _fever_active else 1.28) / 192.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * 0.54)
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * (1.33 if _fever_active else 1.25))
 	s.visible = true
 
 
@@ -1558,7 +1562,7 @@ func _show_popup(text_value: String, color: Color) -> void:
 	_center_pop.visible = true
 	_center_pop.modulate.a = 1.0
 	_center_pop_life = _center_pop_max
-	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
+	_center_pop.pivot_offset = Vector2(_px(18.0), _px(30.0))
 
 
 func _update_effects(delta: float) -> void:
@@ -1573,14 +1577,16 @@ func _update_effects(delta: float) -> void:
 			_flame_age[i] = -1.0
 			_flames[i].visible = false
 			continue
-		var fr := clampi(int(age / (_flame_dur / 4.0)), 0, 3)
+		var nframes := maxi(1, _flame_tex.size())
+		var fr := clampi(int(age / (_flame_dur / float(nframes))), 0, nframes - 1)
 		var s: Sprite2D = _flames[i]
 		s.texture = _flame_tex[fr]
 		var lane: int = _flame_lane[i]
 		var hy := _hit_y()
-		var sc: float = _flame_scale[i] * (1.0 + 0.05 * float(fr))
+		var sc: float = _flame_scale[i] * (1.0 + 0.04 * float(fr))
 		s.scale = Vector2(sc, sc)
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (0.54 + 0.04 * float(fr)))
+		var base_off := 1.33 if _fever_active else 1.25
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (base_off + 0.04 * float(fr)))
 		var a := 1.0 if age < _flame_dur * 0.65 else clampf(1.0 - (age - _flame_dur * 0.65) / (_flame_dur * 0.35), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
@@ -1608,7 +1614,7 @@ func _update_effects(delta: float) -> void:
 			var sc: float = 1.0 + 0.30 * maxf(0.0, 1.0 - lt * 5.0)
 			_center_pop.scale = Vector2(sc, sc)
 			_center_pop.modulate.a = clampf(1.0 - (lt - 0.62) / 0.38, 0.0, 1.0)
-			_center_pop.position.y = size.y * 0.40 - _px(14.0) * lt
+			_center_pop.position.y = _px(100.0) - _px(12.0) * lt
 
 
 func _update_hud() -> void:
@@ -1641,7 +1647,7 @@ func _update_hud() -> void:
 	if _fever_active:
 		_fever_banner.modulate.a = 0.75 + 0.25 * sin(float(Time.get_ticks_msec()) * 0.012)
 	# 连击 / 倍率弹跳
-	_combo_num.scale = Vector2.ONE * (1.0 + 0.16 * _combo_pop)
+	_combo_num.scale = Vector2.ONE * (1.0 + 0.20 * _combo_pop)
 	_mult_label.scale = Vector2.ONE * (1.0 + 0.20 * _mult_pop)
 	# 漏键红边
 	var ma: float = _miss_flash * 0.38
