@@ -17,10 +17,10 @@ FX = os.path.join(ROOT, "assets", "fx")
 os.makedirs(FX, exist_ok=True)
 
 LW, LH = 64, 96
-BASE_Y = 90
+BASE_Y = LH - 1  # 火焰底部画到贴图最底边，由判定盘盖住，避免出现截断平边
 
 
-def silhouette_top(tongues, base_half=26, base_dome=12):
+def silhouette_top(tongues, base_half=25, base_dome=15):
     top = np.full(LW, BASE_Y, dtype=np.float32)
     xs = np.arange(LW, dtype=np.float32)
     # 底部圆润火座
@@ -41,7 +41,6 @@ def silhouette_top(tongues, base_half=26, base_dome=12):
 
 def build_mask(top, scale_h=1.0, scale_w=1.0, center=32.0, max_y=BASE_Y):
     mask = np.zeros((LH, LW), dtype=bool)
-    xs = np.arange(LW, dtype=np.float32)
     for x in range(LW):
         # 宽度收窄：按离中心距离缩放对应高度
         cx = center + (x - center) / max(0.01, scale_w)
@@ -50,7 +49,10 @@ def build_mask(top, scale_h=1.0, scale_w=1.0, center=32.0, max_y=BASE_Y):
             continue
         t = BASE_Y - (BASE_Y - top[xi]) * scale_h
         y0 = max(0, int(np.floor(t)))
-        y1 = min(LH - 1, max_y)
+        # 火焰底部做成圆弧收口，避免露出平直的截断边
+        d = abs(x - 32.0) / 25.0
+        y1 = BASE_Y - int(round(10.0 * min(1.0, d) ** 4))
+        y1 = min(LH - 1, min(max_y, y1))
         if y1 >= y0:
             mask[y0:y1 + 1, x] = True
     return mask

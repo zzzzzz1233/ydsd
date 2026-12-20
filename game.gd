@@ -32,10 +32,16 @@ const MULT_X4 := 40
 const FINISH_TAIL := 2.5
 const LANE_HYST := 0.14          # 滑轨换轨滞回（占轨道宽度的比例）
 const PAD_SIZE_RATIO := 1.05
-# 原版轨道外观：整条黑色实心轨道 + 5 条白色边界线（底部宽、顶部收窄）
-const LANE_FILL_COLOR := Color(0.0, 0.0, 0.0, 0.84)
-const LANE_EDGE_COLOR := Color(1.0, 1.0, 1.0, 0.95)
-const LANE_EDGE_WIDTH := 5.0
+# 乐动时代原版轨道条：每轨 3 条并列竖带「黑-白-黑」
+# 参考实机截图比例：条带占轨距约 46%，黑:白:黑 ≈ 2.15:1:2.15，轨与轨之间露出背景
+const LANE_STRIPES := 3
+const LANE_STRIPE_SPAN := 0.46
+const LANE_STRIPE_WEIGHTS := [0.405, 0.190, 0.405]
+const LANE_STRIPE_COLORS := [
+	Color(0.0, 0.0, 0.0, 0.92),
+	Color(1.0, 1.0, 1.0, 0.95),
+	Color(0.0, 0.0, 0.0, 0.92),
+]
 
 const MOUSE_POINTER := 1000
 const KEY_POINTER_BASE := 2000
@@ -140,8 +146,7 @@ var _glow_tex: Texture2D
 var _note_scene: PackedScene
 var _note_pool: Array = []
 var _pads: Array = []
-var _lane_polys: Array = []
-var _lane_lines: Array = []
+var _lane_stripes: Array = []
 var _hit_line: ColorRect
 var _hit_line_glow: ColorRect
 var _all_tails: Array = []
@@ -403,48 +408,41 @@ func _vibrate(ms: int) -> void:
 #  轨道 / 特效 / HUD 构建
 # ============================================================================
 func _build_lanes() -> void:
-	# 还原原版轨道：4 条整宽黑色轨道多边形 + 5 条白色边界线（0.24 透视收窄）
+	# 原版轨道算法：4 轨 × 3 条竖向色带（黑 / 白 / 黑），居中于各自轨道
 	for i in range(LANES):
-		var poly := Polygon2D.new()
-		poly.name = "Lane%d" % i
-		poly.color = LANE_FILL_COLOR
-		poly.antialiased = true
-		poly.z_index = 0
-		_lane_layer.add_child(poly)
-		_lane_polys.append(poly)
-	for i in range(LANES + 1):
-		var line := Line2D.new()
-		line.name = "LaneEdge%d" % i
-		line.width = _px(LANE_EDGE_WIDTH)
-		line.default_color = LANE_EDGE_COLOR
-		line.antialiased = true
-		line.joint_mode = Line2D.LINE_JOINT_SHARP
-		line.z_index = 0
-		_lane_layer.add_child(line)
-		_lane_lines.append(line)
+		for si in range(LANE_STRIPES):
+			var stripe := Polygon2D.new()
+			stripe.name = "Lane%dStripe%d" % [i, si]
+			stripe.color = LANE_STRIPE_COLORS[si]
+			stripe.antialiased = true
+			stripe.z_index = 0
+			_lane_layer.add_child(stripe)
+			_lane_stripes.append(stripe)
 
-	# 原版判定盘：黑白云盘，不换色
+	# 原版判定盘：黑白云盘，z 高于火焰，盖住火焰底部截断处
 	for i in range(LANES):
 		var pad := Sprite2D.new()
 		pad.name = "Pad%d" % i
 		pad.texture = _pad_idle
 		pad.modulate = Color(1, 1, 1, 1)
-		pad.z_index = 0
+		pad.z_index = 1
 		_lane_layer.add_child(pad)
 		_pads.append(pad)
 
 	_hit_line_glow = ColorRect.new()
 	_hit_line_glow.name = "HitGlow"
 	_hit_line_glow.color = Color(1, 1, 1, 0.0)
+	_hit_line_glow.visible = false
 	_hit_line_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line_glow.z_index = 0
+	_hit_line_glow.z_index = 1
 	_lane_layer.add_child(_hit_line_glow)
 
 	_hit_line = ColorRect.new()
 	_hit_line.name = "HitLine"
-	_hit_line.color = Color(1, 1, 1, 0.10)
+	_hit_line.color = Color(1, 1, 1, 0.0)
+	_hit_line.visible = false
 	_hit_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line.z_index = 0
+	_hit_line.z_index = 1
 	_lane_layer.add_child(_hit_line)
 
 
@@ -867,9 +865,9 @@ func _apply_layout() -> void:
 
 
 func _update_track_geometry() -> void:
-	if _lane_polys.is_empty():
+	if _lane_stripes.is_empty():
 		return
-	var h := size.y
+	var h := _hit_y()
 	var bottom := _track_width_at(h)
 	var top := _track_width_at(0.0)
 	var bleft := size.x * 0.5 - bottom * 0.5
@@ -877,21 +875,20 @@ func _update_track_geometry() -> void:
 	for i in range(LANES):
 		var lane_t0 := float(i) / float(LANES)
 		var lane_t1 := float(i + 1) / float(LANES)
-		var poly: Polygon2D = _lane_polys[i]
-		poly.polygon = PackedVector2Array([
-			Vector2(tleft + top * lane_t0, 0.0),
-			Vector2(tleft + top * lane_t1, 0.0),
-			Vector2(bleft + bottom * lane_t1, h),
-			Vector2(bleft + bottom * lane_t0, h),
-		])
-	for i in range(LANES + 1):
-		var t := float(i) / float(LANES)
-		var line: Line2D = _lane_lines[i]
-		line.width = _px(LANE_EDGE_WIDTH)
-		line.points = PackedVector2Array([
-			Vector2(tleft + top * t, 0.0),
-			Vector2(bleft + bottom * t, h),
-		])
+		var lane_w := lane_t1 - lane_t0
+		var center_t := (lane_t0 + lane_t1) * 0.5
+		var cursor := center_t - lane_w * LANE_STRIPE_SPAN * 0.5
+		for si in range(LANE_STRIPES):
+			var a := cursor
+			var b := cursor + lane_w * LANE_STRIPE_SPAN * float(LANE_STRIPE_WEIGHTS[si])
+			cursor = b
+			var poly: Polygon2D = _lane_stripes[i * LANE_STRIPES + si]
+			poly.polygon = PackedVector2Array([
+				Vector2(tleft + top * a, 0.0),
+				Vector2(tleft + top * b, 0.0),
+				Vector2(bleft + bottom * b, h),
+				Vector2(bleft + bottom * a, h),
+			])
 	var hy := _hit_y()
 	var w_hy := _track_width_at(hy)
 	_hit_line.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(1.5))
@@ -1509,10 +1506,7 @@ func _update_pads() -> void:
 		_pads[i].scale = Vector2.ONE * base * (1.0 + 0.07 * fl)
 		# 原版判定盘保持黑白原色，不随轨道换色
 		_pads[i].modulate = Color(1, 1, 1, 1)
-	# 判定线闪光（白色微光）
-	if _hit_line_glow != null:
-		_hit_line_glow.color = Color(1, 1, 1, 0.22 * _hit_flash)
-		_hit_line.modulate = Color(1, 1, 1, 1)
+	# 不绘制横向判定线，按压反馈由判定盘与像素火焰承担
 
 
 # ============================================================================
@@ -1531,11 +1525,11 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	_flame_scale[idx] = pad_d * (1.02 if _fever_active else 0.86) / 128.0
+	_flame_scale[idx] = pad_d * (1.06 if _fever_active else 0.90) / 128.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * 0.42)
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * 0.54)
 	s.visible = true
 
 
@@ -1584,9 +1578,9 @@ func _update_effects(delta: float) -> void:
 		s.texture = _flame_tex[fr]
 		var lane: int = _flame_lane[i]
 		var hy := _hit_y()
-		var sc: float = _flame_scale[i] * (1.0 + 0.06 * float(fr))
+		var sc: float = _flame_scale[i] * (1.0 + 0.05 * float(fr))
 		s.scale = Vector2(sc, sc)
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (0.42 + 0.05 * float(fr)))
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (0.54 + 0.04 * float(fr)))
 		var a := 1.0 if age < _flame_dur * 0.65 else clampf(1.0 - (age - _flame_dur * 0.65) / (_flame_dur * 0.35), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
