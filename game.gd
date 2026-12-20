@@ -165,7 +165,7 @@ var _flames: Array = []
 var _flame_age: Array = []
 var _flame_lane: Array = []
 var _flame_scale: Array = []
-var _flame_dur := 0.36
+var _flame_dur := 0.48
 var _glows: Array = []
 var _glow_age: Array = []
 var _glow_lane: Array = []
@@ -1557,14 +1557,15 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	# 320x480 柔光火焰：从判定盘中心起燃、半透明向上跃升，火座覆盖盘面中心
-	_flame_scale[idx] = pad_d * (1.55 if _fever_active else 1.45) / 320.0
+	# 320x460 立体粒子光焰：底部完整圆形光座（直径 240px）与判定盘圆形贴图重合，光柱向上喷发
+	_flame_scale[idx] = pad_d * (1.16 if _fever_active else 1.06) / 240.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * (0.84 if _fever_active else 0.78))
+	s.scale = Vector2(_flame_scale[idx], _flame_scale[idx])
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -96.0 * _flame_scale[idx])
 	s.visible = true
-	_spawn_sparks(lane, 52 if _fever_active else 38)
+	_spawn_sparks(lane, 54 if _fever_active else 40)
 
 
 func _spawn_sparks(lane: int, count: int) -> void:
@@ -1583,9 +1584,17 @@ func _spawn_sparks(lane: int, count: int) -> void:
 			break
 		_spark_age[idx] = 0.0
 		_spark_life[idx] = randf_range(0.46, 0.95)
-		_spark_pos[idx] = center + Vector2(
-			randf_range(-0.42, 0.42) * pad_d,
-			randf_range(-0.55, 0.16) * pad_d)
+		var soff: Vector2
+		if randf() < 0.62:
+			# 从整个圆形光座面内随机升起
+			var ang := randf() * TAU
+			var rr := sqrt(randf()) * 0.46 * pad_d
+			soff = Vector2(cos(ang) * rr, sin(ang) * rr * 0.86)
+		else:
+			# 光柱中段已有悬停光粒
+			var hh := randf()
+			soff = Vector2(randf_range(-0.46, 0.46) * pad_d * (1.0 - 0.42 * hh), -hh * 1.15 * pad_d)
+		_spark_pos[idx] = center + soff
 		_spark_vel[idx] = Vector2(
 			randf_range(-0.50, 0.50) * pad_d,
 			randf_range(-2.45, -0.95) * pad_d)
@@ -1672,11 +1681,11 @@ func _update_effects(delta: float) -> void:
 		s.texture = _flame_tex[fr]
 		var lane: int = _flame_lane[i]
 		var hy := _hit_y()
-		var sc: float = _flame_scale[i] * (1.0 + 0.05 * float(fr))
+		var sc: float = _flame_scale[i] * (1.0 + 0.035 * float(fr))
 		s.scale = Vector2(sc, sc)
-		var base_off := 0.84 if _fever_active else 0.78
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (base_off + 0.045 * float(fr)))
-		var a := 1.0 if age < _flame_dur * 0.55 else clampf(1.0 - (age - _flame_dur * 0.55) / (_flame_dur * 0.45), 0.0, 1.0)
+		# 以圆形光座圆心为锚点缩放/上浮，光座始终与判定盘重合
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -96.0 * sc - pad_d * 0.02 * float(fr))
+		var a := 1.0 if age < _flame_dur * 0.60 else clampf(1.0 - (age - _flame_dur * 0.60) / (_flame_dur * 0.40), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
 	for i in _glows.size():
