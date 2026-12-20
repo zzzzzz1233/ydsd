@@ -13,14 +13,15 @@ const FONT_BOLD := "res://assets/fonts/NotoSansSC-Bold.otf"
 const FONT_REG := "res://assets/fonts/NotoSansSC-Regular.otf"
 const PET_DIR := "res://assets/pets/"
 
-const C_TEXT := Color("#eaf4ff")
-const C_MUTED := Color("#8ea7c9")
-const C_DIM := Color("#5f7696")
+const C_TEXT := Color("#f2fff6")
+const C_MUTED := Color("#93b8a8")
+const C_DIM := Color("#5f7f72")
 const C_CYAN := Color("#4fd2ff")
 const C_GOLD := Color("#ffd75e")
 const C_PINK := Color("#ff5fa8")
-const C_GREEN := Color("#8ef7c6")
+const C_GREEN := Color("#8dff5c")
 const C_PURPLE := Color("#a98bff")
+const C_ARCADE := Color("#8dff5c")
 
 const TECH_DIR := "res://assets/ui/"
 
@@ -201,10 +202,10 @@ func _btn(text_value: String, size: int, w: float = 0.0, h: float = 56.0, accent
 	b.custom_minimum_size = Vector2(w, h)
 	b.add_theme_font_override("font", _bold)
 	b.add_theme_font_size_override("font_size", size)
-	b.add_theme_color_override("font_color", Color("#f2f9ff"))
-	b.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	b.add_theme_color_override("font_pressed_color", Color("#bfeaff"))
-	b.add_theme_color_override("font_disabled_color", Color("#7d90a8"))
+	b.add_theme_color_override("font_color", Color("#07161c"))
+	b.add_theme_color_override("font_hover_color", Color("#031014"))
+	b.add_theme_color_override("font_pressed_color", Color("#0b2630"))
+	b.add_theme_color_override("font_disabled_color", Color("#5b6b73"))
 	var key := _accent_key(accent)
 	var sb := _sbox("btn_%s_normal.png" % key, 26, 26, 22, 22)
 	var sbh := _sbox("btn_%s_hover.png" % key, 26, 26, 22, 22)
@@ -247,54 +248,54 @@ func _page_root(pname: String) -> Control:
 
 func _header(root: Control, title_text: String, back_target: String = "home") -> HBoxContainer:
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 36)
-	margin.add_theme_constant_override("margin_right", 36)
-	margin.add_theme_constant_override("margin_top", 20)
-	margin.add_theme_constant_override("margin_bottom", 20)
+	margin.add_theme_constant_override("margin_left", 34)
+	margin.add_theme_constant_override("margin_right", 34)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 18)
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	margin.custom_minimum_size = Vector2(0, 92)
+	margin.custom_minimum_size = Vector2(0, 96)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 18)
 	margin.add_child(bar)
-	var back := _btn("‹ 返回", 22, 136, 54, C_CYAN, false)
+	var back := _btn("‹ 返回", 20, 146, 52, C_ARCADE, false)
 	back.pressed.connect(_go_back)
 	bar.add_child(back)
-	var mark := ColorRect.new()
-	mark.color = C_GOLD
-	mark.custom_minimum_size = Vector2(8, 44)
-	mark.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.add_child(mark)
-	var title := _label(title_text, 42, C_TEXT, true)
+	var title := _label(title_text, 42, Color("#f4fff5"), true)
 	title.add_theme_constant_override("outline_size", 8)
-	title.add_theme_color_override("font_outline_color", Color(4, 8, 14, 0.9))
+	title.add_theme_color_override("font_outline_color", Color(2, 14, 10, 0.92))
 	bar.add_child(title)
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(spacer)
-	# 底部粗分隔轨：钢色底线 + 琥珀色起始段
+	# 原版绿色主题分隔轨：墨绿底 + 亮绿起始段
 	var rule := Control.new()
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(rule)
 	rule.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	rule.offset_left = 36
-	rule.offset_right = -36
-	rule.offset_top = 84
-	rule.offset_bottom = 92
+	rule.offset_left = 34
+	rule.offset_right = -34
+	rule.offset_top = 90
+	rule.offset_bottom = 98
 	var r_base := ColorRect.new()
-	r_base.color = Color(0.24, 0.36, 0.52, 0.9)
+	r_base.color = Color(0.06, 0.26, 0.19, 0.9)
 	r_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r_base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	r_base.offset_top = 5
 	rule.add_child(r_base)
 	var r_acc := ColorRect.new()
-	r_acc.color = C_GOLD
+	r_acc.color = C_ARCADE
 	r_acc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	r_acc.size = Vector2(150, 6)
 	r_acc.position = Vector2(0, 1)
 	rule.add_child(r_acc)
+	var r_acc2 := ColorRect.new()
+	r_acc2.color = Color("#ffe25a")
+	r_acc2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r_acc2.size = Vector2(34, 6)
+	r_acc2.position = Vector2(158, 1)
+	rule.add_child(r_acc2)
 	return bar
 
 
@@ -307,7 +308,7 @@ func _build_backdrop() -> void:
 	add_child(_backdrop)
 	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_backdrop_dim = ColorRect.new()
-	_backdrop_dim.color = Color(0.02, 0.03, 0.06, 0.30)
+	_backdrop_dim.color = Color(0.01, 0.05, 0.04, 0.0)
 	_backdrop_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_backdrop_dim)
 	_backdrop_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -318,127 +319,58 @@ func _build_backdrop() -> void:
 # ============================================================================
 func _build_home() -> void:
 	var root := _page_root("home")
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 22)
-	margin.add_theme_constant_override("margin_bottom", 16)
-	root.add_child(margin)
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	margin.add_child(col)
+	# 1280x720 设计基准的中央舞台，按视口居中
+	var cluster := Control.new()
+	cluster.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cluster.set_anchors_preset(Control.PRESET_CENTER)
+	cluster.offset_left = -640
+	cluster.offset_right = 640
+	cluster.offset_top = -360
+	cluster.offset_bottom = 360
+	root.add_child(cluster)
 
 	var logo := TextureRect.new()
 	logo.texture = load(LOGO_TEX)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	logo.custom_minimum_size = Vector2(500, 148)
-	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	logo.position = Vector2(42, 14)
+	logo.size = Vector2(390, 113)
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(logo)
+	cluster.add_child(logo)
 
-	# 状态标签条（粗填充块，不用细描边）
-	var tag_row := HBoxContainer.new()
-	tag_row.add_theme_constant_override("separation", 10)
-	col.add_child(tag_row)
-	for item in [["SYSTEM ONLINE", C_CYAN], ["4K MANIA", C_GOLD], ["OFFLINE LIBRARY", C_GREEN]]:
-		var chip := PanelContainer.new()
-		chip.add_theme_stylebox_override("panel", _sbox("chip.png", 18, 18, 14, 14))
-		chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var cl := _label(item[0], 14, item[1], true)
-		chip.add_child(cl)
-		tag_row.add_child(chip)
-
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 6)
-	col.add_child(gap)
-
-	var song_total := _manifest.size()
-	var chart_total := 0
-	for sg in _manifest:
-		chart_total += (sg.get("difficulties", []) as Array).size()
-
-	var b_songs := _home_button("01", "曲库", "%d 首歌曲 · %d 张谱面 · 全部离线可玩" % [song_total, chart_total], C_CYAN, true)
-	b_songs.pressed.connect(func(): _show_page("songs"))
-	col.add_child(b_songs)
-	var b_stage := _home_button("02", "闯关", "逐关挑战，通关解锁下一关", C_GOLD, false)
-	b_stage.pressed.connect(func(): _show_page("stage"))
-	col.add_child(b_stage)
-	var b_pet := _home_button("03", "宠物", "萌宠陪伴，给节奏加点温度", C_PINK, false)
-	b_pet.pressed.connect(func(): _show_page("pet"))
-	col.add_child(b_pet)
-	var b_set := _home_button("04", "设置", "下落速度 · 轨道宽度 · 判定延迟 · 震动", C_PURPLE, false)
-	b_set.pressed.connect(func(): _show_page("settings"))
-	col.add_child(b_set)
-
-	var fill := Control.new()
-	fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(fill)
-	var foot := _label("VER 1.0.0   //   NO LOGIN   //   OFFLINE READY", 14, Color(0.55, 0.68, 0.84, 0.85), true)
-	col.add_child(foot)
+	# 原版乐动时代式的齿轮圆形主入口：大曲库 + 闯关/宠物/设置，仅保留主标题
+	_home_orb(cluster, "orb_songs.png", Rect2(225, 185, 340, 340), "songs")
+	_home_orb(cluster, "orb_stage.png", Rect2(590, 110, 235, 235), "stage")
+	_home_orb(cluster, "orb_pet.png", Rect2(790, 105, 235, 235), "pet")
+	_home_orb(cluster, "orb_set.png", Rect2(590, 380, 225, 225), "settings")
 
 
-func _home_button(idx: String, title_text: String, sub_text: String, accent: Color, primary: bool) -> Button:
-	var h := 104.0 if primary else 82.0
-	var w := 540.0 if primary else 504.0
+func _home_orb(parent: Control, tex_name: String, rect: Rect2, target: String) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(w, h)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var key := _accent_key(accent)
-	var sb := _sbox("btn_%s_normal.png" % key, 30, 30, 26, 26, Color(1.08, 1.10, 1.12, 1) if primary else Color(0.96, 0.97, 0.99, 1))
-	var sbh := _sbox("btn_%s_hover.png" % key, 30, 30, 26, 26)
-	var sbp := _sbox("btn_%s_pressed.png" % key, 30, 30, 26, 26)
-	b.add_theme_stylebox_override("normal", sb)
-	b.add_theme_stylebox_override("hover", sbh)
-	b.add_theme_stylebox_override("pressed", sbp)
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	# 左侧粗能量条
-	var bar := ColorRect.new()
-	bar.color = accent
-	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bar.anchor_top = 0.0
-	bar.anchor_bottom = 1.0
-	bar.offset_left = 16
-	bar.offset_right = 24
-	bar.offset_top = 16
-	bar.offset_bottom = -16
-	b.add_child(bar)
-	# 右侧大编号
-	var num := _label(idx, 56 if primary else 46, Color(accent.r, accent.g, accent.b, 0.30), true)
-	num.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	num.anchor_left = 1.0
-	num.anchor_right = 1.0
-	num.anchor_top = 0.0
-	num.anchor_bottom = 1.0
-	num.offset_left = -128
-	num.offset_right = -34
-	num.offset_top = 0
-	num.offset_bottom = 0
-	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	b.add_child(num)
-	var mc := MarginContainer.new()
-	mc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mc.add_theme_constant_override("margin_left", 50)
-	mc.add_theme_constant_override("margin_right", 132)
-	b.add_child(mc)
-	mc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var vb := VBoxContainer.new()
-	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 0)
-	mc.add_child(vb)
-	var t := _label(title_text, 38 if primary else 30, C_TEXT, true)
-	t.add_theme_constant_override("outline_size", 6)
-	t.add_theme_color_override("font_outline_color", Color(4, 8, 14, 0.85))
-	vb.add_child(t)
-	var s := _label(sub_text, 16, Color(0.74, 0.85, 0.96, 0.95) if primary else Color(0.62, 0.74, 0.88, 0.9))
-	vb.add_child(s)
-	b.mouse_entered.connect(func(): _sfx_hover())
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.position = rect.position
+	b.size = rect.size
+	b.pivot_offset = rect.size * 0.5
+	for n in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(n, StyleBoxEmpty.new())
+	var tr := TextureRect.new()
+	tr.texture = load(TECH_DIR + tex_name)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	b.add_child(tr)
+	b.mouse_entered.connect(func():
+		tr.modulate = Color(1.14, 1.14, 1.14, 1)
+		b.scale = Vector2(1.045, 1.045))
+	b.mouse_exited.connect(func():
+		tr.modulate = Color(1, 1, 1, 1)
+		b.scale = Vector2.ONE)
+	b.button_down.connect(func(): b.scale = Vector2(0.95, 0.95))
+	b.button_up.connect(func(): b.scale = Vector2.ONE)
+	b.pressed.connect(func(): _show_page(target))
+	parent.add_child(b)
 	return b
 
 
@@ -452,23 +384,22 @@ func _sfx_hover() -> void:
 func _build_songs() -> void:
 	var root := _page_root("songs")
 	var bar := _header(root, "曲库", "home")
-	_song_count_label = _label("", 18, C_MUTED)
-	bar.add_child(_song_count_label)
-	var sep := Control.new()
-	sep.custom_minimum_size = Vector2(16, 0)
-	bar.add_child(sep)
 	var modes := [["latest", "最新"], ["level", "级别"], ["name", "名称"]]
 	for m in modes:
-		var sb := _btn(m[1], 20, 104, 48, C_CYAN, false)
+		var sb := Button.new()
+		sb.text = m[1]
+		sb.focus_mode = Control.FOCUS_NONE
+		sb.custom_minimum_size = Vector2(128, 56)
+		sb.mouse_entered.connect(func(): _sfx_hover())
 		sb.pressed.connect(_on_sort_pressed.bind(m[0]))
 		bar.add_child(sb)
 		_sort_buttons[m[0]] = sb
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_left", 34)
 	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_top", 96)
-	margin.add_theme_constant_override("margin_bottom", 16)
+	margin.add_theme_constant_override("margin_top", 104)
+	margin.add_theme_constant_override("margin_bottom", 14)
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
@@ -479,8 +410,33 @@ func _build_songs() -> void:
 	margin.add_child(scroll)
 	_song_list = VBoxContainer.new()
 	_song_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_song_list.add_theme_constant_override("separation", 10)
+	_song_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(_song_list)
+
+
+func _style_sort_tab(b: Button, active: bool) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.025, 0.12, 0.09, 0.86) if active else Color(0.02, 0.07, 0.055, 0.5)
+	sb.set_corner_radius_all(4)
+	sb.border_width_bottom = 5 if active else 2
+	sb.border_color = C_ARCADE if active else Color(0.14, 0.34, 0.26, 0.7)
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 4
+	sb.content_margin_bottom = 6
+	var sbh := sb.duplicate()
+	sbh.bg_color = Color(0.04, 0.18, 0.13, 0.92)
+	var sbp := sb.duplicate()
+	sbp.bg_color = Color(0.02, 0.09, 0.07, 0.95)
+	b.add_theme_stylebox_override("normal", sb)
+	b.add_theme_stylebox_override("hover", sbh)
+	b.add_theme_stylebox_override("pressed", sbp)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_font_override("font", _bold)
+	b.add_theme_font_size_override("font_size", 30)
+	b.add_theme_color_override("font_color", Color("#b8ff70") if active else Color("#6ba88a"))
+	b.add_theme_color_override("font_hover_color", Color("#d9ffb0"))
+	b.add_theme_color_override("font_pressed_color", Color("#9dff5c"))
 
 
 func _on_sort_pressed(mode: String) -> void:
@@ -538,71 +494,55 @@ func _refresh_song_list() -> void:
 		_song_list.remove_child(c)
 		c.queue_free()
 	for k in _sort_buttons:
-		var b: Button = _sort_buttons[k]
-		b.modulate = Color(1, 1, 1, 1.0) if k == _sort_mode else Color(1, 1, 1, 0.55)
+		_style_sort_tab(_sort_buttons[k], k == _sort_mode)
 	if _manifest.is_empty():
 		_song_list.add_child(_label("曲库为空：请检查 new-my_type/manifest.json", 22, Color("#ff7f9a")))
 		return
 	var arr := _sorted_manifest()
-	_song_count_label.text = "共 %d 首" % arr.size()
 	for song in arr:
 		_song_list.add_child(_make_song_row(song))
 
 
 func _make_song_row(song: Dictionary) -> Button:
 	var folder := str(song.get("folder", ""))
-	var diffs: Array = song.get("difficulties", [])
 	var max_star := _song_max_star(song)
-	var accent: Color = STAR_COLORS[clampi(max_star - 1, 0, 4)]
 
 	var row := Button.new()
 	row.focus_mode = Control.FOCUS_NONE
-	row.custom_minimum_size = Vector2(0, 112)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.custom_minimum_size = Vector2(0, 108)
-	var sb := _sbox("row.png", 26, 26, 26, 26)
-	var sbh := _sbox("row_hover.png", 26, 26, 26, 26, Color(1.06, 1.08, 1.10, 1))
-	var sbp := _sbox("btn_steel_pressed.png", 26, 26, 24, 24, Color(0.9, 0.94, 1.0, 1))
+	row.custom_minimum_size = Vector2(0, 100)
+	var sb := _sbox("row.png", 22, 22, 22, 22, Color(1.05, 1.10, 1.08, 1))
+	var sbh := _sbox("row_hover.png", 22, 22, 22, 22)
+	var sbp := _sbox("row_hover.png", 22, 22, 22, 22, Color(0.86, 0.92, 0.90, 1))
 	row.add_theme_stylebox_override("normal", sb)
 	row.add_theme_stylebox_override("hover", sbh)
 	row.add_theme_stylebox_override("pressed", sbp)
 	row.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	row.pressed.connect(_on_song_pressed.bind(song))
 
-	var row_bar := ColorRect.new()
-	row_bar.color = accent
-	row_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row_bar.anchor_top = 0.0
-	row_bar.anchor_bottom = 1.0
-	row_bar.offset_left = 10
-	row_bar.offset_right = 16
-	row_bar.offset_top = 18
-	row_bar.offset_bottom = -18
-	row.add_child(row_bar)
-
 	var hb := HBoxContainer.new()
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hb.add_theme_constant_override("separation", 18)
+	hb.add_theme_constant_override("separation", 20)
 	row.add_child(hb)
 	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hb.offset_left = 24
-	hb.offset_right = -22
-	hb.offset_top = 10
-	hb.offset_bottom = -10
+	hb.offset_left = 22
+	hb.offset_right = -24
+	hb.offset_top = 9
+	hb.offset_bottom = -9
 
 	var cover_frame := PanelContainer.new()
 	cover_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cfs := StyleBoxFlat.new()
-	cfs.bg_color = Color(0.02, 0.035, 0.06, 1)
+	cfs.bg_color = Color(0.01, 0.03, 0.025, 1)
 	cfs.set_border_width_all(2)
-	cfs.border_color = Color(accent.r, accent.g, accent.b, 0.85)
+	cfs.border_color = Color(0.42, 0.82, 0.62, 0.9)
 	cover_frame.add_theme_stylebox_override("panel", cfs)
 	hb.add_child(cover_frame)
 	var cover := TextureRect.new()
 	cover.texture = _song_bg_tex(folder, false)
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	cover.custom_minimum_size = Vector2(164, 88)
+	cover.custom_minimum_size = Vector2(148, 80)
 	cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	cover_frame.add_child(cover)
 
@@ -612,29 +552,23 @@ func _make_song_row(song: Dictionary) -> Button:
 	info.add_theme_constant_override("separation", 2)
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_child(info)
-	var title_l := _label(str(song.get("title", "?")), 25, C_TEXT, true)
+	var title_l := _label(str(song.get("title", "?")), 26, Color("#ffffff"), true)
 	title_l.clip_text = true
 	title_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	info.add_child(title_l)
 	var artist_l := _label(str(song.get("artist", "?")), 17, C_MUTED)
 	artist_l.clip_text = true
 	info.add_child(artist_l)
-	var best := _song_best_overall(song)
-	var sub_text := "%d 个难度   ·   %s" % [diffs.size(), GameConfig.format_time(float(song.get("duration", 0.0)))]
-	if not best.is_empty():
-		sub_text += "   ·   最佳 %07d %s" % [int(best.get("score", 0)), str(best.get("grade", ""))]
-	var sub_l := _label(sub_text, 15, C_GREEN if not best.is_empty() else C_DIM)
-	info.add_child(sub_l)
 
 	var right := VBoxContainer.new()
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.add_theme_constant_override("separation", 2)
+	right.add_theme_constant_override("separation", 0)
 	hb.add_child(right)
-	var lv := _label("Lv.%d" % max_star, 24, accent, true)
+	var lv := _label("Lv.%d" % max_star, 27, Color("#fff2a8"), true)
 	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(lv)
-	var st := _label("★".repeat(max_star), 17, C_GOLD)
+	var st := _label("★".repeat(max_star), 16, C_GOLD)
 	st.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	right.add_child(st)
 	return row
@@ -650,14 +584,12 @@ func _on_song_pressed(song: Dictionary) -> void:
 # ============================================================================
 func _build_diff() -> void:
 	var root := _page_root("diff")
-	var bar := _header(root, "选择难度", "songs")
-	var hint := _label("选一张谱面开始演奏", 18, C_MUTED)
-	bar.add_child(hint)
+	_header(root, "选择难度", "songs")
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 44)
 	margin.add_theme_constant_override("margin_right", 44)
-	margin.add_theme_constant_override("margin_top", 100)
+	margin.add_theme_constant_override("margin_top", 108)
 	margin.add_theme_constant_override("margin_bottom", 22)
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -673,7 +605,7 @@ func _build_diff() -> void:
 	_diff_cover = TextureRect.new()
 	_diff_cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_diff_cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	_diff_cover.custom_minimum_size = Vector2(268, 151)
+	_diff_cover.custom_minimum_size = Vector2(250, 140)
 	_diff_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(_diff_cover)
 	var hv := VBoxContainer.new()
@@ -682,13 +614,11 @@ func _build_diff() -> void:
 	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	head.add_child(hv)
-	_diff_title = _label("", 36, C_TEXT, true)
+	_diff_title = _label("", 38, C_TEXT, true)
 	_diff_title.clip_text = true
 	hv.add_child(_diff_title)
-	_diff_artist = _label("", 22, C_CYAN)
+	_diff_artist = _label("", 22, Color("#9fffb0"), true)
 	hv.add_child(_diff_artist)
-	_diff_info = _label("", 17, C_MUTED)
-	hv.add_child(_diff_info)
 
 	_diff_scroll = ScrollContainer.new()
 	_diff_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -711,7 +641,6 @@ func _refresh_diff_page() -> void:
 	_diff_title.text = str(_current_song.get("title", ""))
 	_diff_artist.text = str(_current_song.get("artist", ""))
 	var diffs: Array = _current_song.get("difficulties", [])
-	_diff_info.text = "时长 %s   ·   %d 个难度   ·   最高 Lv.%d" % [GameConfig.format_time(float(_current_song.get("duration", 0.0))), diffs.size(), _song_max_star(_current_song)]
 	for c in _diff_grid.get_children():
 		_diff_grid.remove_child(c)
 		c.queue_free()
@@ -762,20 +691,17 @@ func _build_stage_defs() -> void:
 
 func _build_stage() -> void:
 	var root := _page_root("stage")
-	_header(root, "闯关模式", "home")
+	_header(root, "闯关", "home")
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 40)
 	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_top", 96)
+	margin.add_theme_constant_override("margin_top", 106)
 	margin.add_theme_constant_override("margin_bottom", 16)
 	root.add_child(margin)
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 10)
 	margin.add_child(col)
-	var tip := _label("通关一首歌的指定难度即可解锁下一关（A 级及以上算通关）", 17, C_MUTED)
-	tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	col.add_child(tip)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -855,7 +781,7 @@ func _refresh_stage_list() -> void:
 		var title_l := _label("%s" % str(song.get("title", "")), 23, C_TEXT if unlocked else C_DIM, true)
 		title_l.clip_text = true
 		vb.add_child(title_l)
-		var sub := _label("%s  ·  %s  ·  %s" % [str(song.get("artist", "")), str(diff.get("name", "")), "★".repeat(int(diff.get("stars", 1)))], 15, C_MUTED if unlocked else C_DIM)
+		var sub := _label("%s  ·  %s" % [str(song.get("artist", "")), str(diff.get("name", ""))], 16, C_MUTED if unlocked else C_DIM)
 		sub.clip_text = true
 		vb.add_child(sub)
 		var st_text := "未解锁"
@@ -884,19 +810,15 @@ func _on_stage_pressed(folder: String, diff: String) -> void:
 # ============================================================================
 func _build_pet() -> void:
 	var root := _page_root("pet")
-	_header(root, "萌宠乐园", "home")
+	_header(root, "宠物", "home")
 	var center := CenterContainer.new()
 	root.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = 92
+	center.offset_top = 96
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 16)
 	center.add_child(col)
-	var tip := _label("选择一只萌宠陪伴在你的主界面上～ 它会眨眼、呼吸、回应你的点击", 18, C_MUTED)
-	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	col.add_child(tip)
-
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 28)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -907,7 +829,7 @@ func _build_pet() -> void:
 
 func _make_pet_card(pid: String, pname: String, kind: String, desc: String, accent: Color) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(430, 438)
+	card.custom_minimum_size = Vector2(430, 392)
 	card.add_theme_stylebox_override("panel", _sbox("card.png", 34, 34, 34, 34))
 	var mc := MarginContainer.new()
 	mc.add_theme_constant_override("margin_left", 24)
@@ -923,17 +845,12 @@ func _make_pet_card(pid: String, pname: String, kind: String, desc: String, acce
 	img.texture = load(PET_DIR + pid + ".png")
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.custom_minimum_size = Vector2(280, 265)
+	img.custom_minimum_size = Vector2(280, 250)
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(img)
-	var name_l := _label("%s  ·  %s" % [pname, kind], 30, accent, true)
+	var name_l := _label(pname, 32, accent, true)
 	name_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(name_l)
-	var desc_l := _label(desc, 16, C_MUTED)
-	desc_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc_l.custom_minimum_size = Vector2(350, 44)
-	vb.add_child(desc_l)
 	var b := _btn("设为陪伴", 22, 260, 54, accent, false)
 	b.name = "PickBtn"
 	b.pressed.connect(_on_pet_pick.bind(pid))
@@ -991,10 +908,10 @@ func _build_pet_overlay() -> void:
 	_pet_btn.anchor_right = 1.0
 	_pet_btn.anchor_top = 1.0
 	_pet_btn.anchor_bottom = 1.0
-	_pet_btn.offset_left = -330
-	_pet_btn.offset_right = -40
-	_pet_btn.offset_top = -380
-	_pet_btn.offset_bottom = -16
+	_pet_btn.offset_left = -250
+	_pet_btn.offset_right = -18
+	_pet_btn.offset_top = -310
+	_pet_btn.offset_bottom = -12
 
 	_pet_sprite = TextureRect.new()
 	_pet_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -1132,7 +1049,7 @@ func _add_slider_row(parent: VBoxContainer, title_text: String, key: String, mn:
 	sl.max_value = mx
 	sl.step = step
 	sl.focus_mode = Control.FOCUS_NONE
-	sl.custom_minimum_size = Vector2(420, 44)
+	sl.custom_minimum_size = Vector2(420, 50)
 	sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var track := StyleBoxFlat.new()
 	track.bg_color = Color(0.03, 0.055, 0.09, 1)
@@ -1216,7 +1133,7 @@ func _show_page(pname: String) -> void:
 		_pages[k].visible = (k == pname)
 	if pname == "songs":
 		_refresh_song_list()
-		_set_backdrop(HOME_BG, 0.42)
+		_set_backdrop(HOME_BG, 0.52)
 	elif pname == "diff":
 		_refresh_diff_page()
 		var folder := str(_current_song.get("folder", ""))
@@ -1224,13 +1141,13 @@ func _show_page(pname: String) -> void:
 		_set_backdrop_tex(tex if tex != null else load(HOME_BG), 0.50)
 	elif pname == "stage":
 		_refresh_stage_list()
-		_set_backdrop(HOME_BG, 0.46)
+		_set_backdrop(HOME_BG, 0.58)
 	elif pname == "pet":
 		_refresh_pet_page()
-		_set_backdrop(HOME_BG, 0.46)
+		_set_backdrop(HOME_BG, 0.58)
 	elif pname == "settings":
 		_refresh_settings_page()
-		_set_backdrop(HOME_BG, 0.46)
+		_set_backdrop(HOME_BG, 0.58)
 	else:
 		_set_backdrop(HOME_BG, 0.0)
 	_update_pet_overlay_visibility()
@@ -1244,7 +1161,7 @@ func _set_backdrop(path: String, dim: float) -> void:
 func _set_backdrop_tex(tex: Texture2D, dim: float) -> void:
 	if tex != null:
 		_backdrop.texture = tex
-	_backdrop_dim.color = Color(0.02, 0.03, 0.08, dim)
+	_backdrop_dim.color = Color(0.01, 0.05, 0.04, dim)
 
 
 func _update_pet_overlay_visibility() -> void:
@@ -1328,8 +1245,8 @@ func _process(delta: float) -> void:
 		if _pet_bubble_t <= 0.0:
 			_pet_bubble.visible = false
 	if _pet_bubble.visible:
-		_pet_bubble.size = Vector2(340, 46)
-		_pet_bubble.position = Vector2(size.x - 330, size.y - 430)
+		_pet_bubble.size = Vector2(280, 42)
+		_pet_bubble.position = Vector2(size.x - 296, size.y - 352)
 
 
 func _notification(what: int) -> void:

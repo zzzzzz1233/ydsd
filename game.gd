@@ -32,13 +32,10 @@ const MULT_X4 := 40
 const FINISH_TAIL := 2.5
 const LANE_HYST := 0.14          # 滑轨换轨滞回（占轨道宽度的比例）
 const PAD_SIZE_RATIO := 1.05
-const LANE_STRIPES := 3                 # 原版轨道纹理算法：每轨 3 条竖向色带（黑/白/黑）
-const LANE_STRIPE_SPAN := 0.25
-const LANE_STRIPE_COLORS := [
-	Color(0.0, 0.0, 0.0, 0.85),
-	Color(1.0, 1.0, 1.0, 0.72),
-	Color(0.0, 0.0, 0.0, 0.85),
-]
+# 原版轨道外观：整条黑色实心轨道 + 5 条白色边界线（底部宽、顶部收窄）
+const LANE_FILL_COLOR := Color(0.0, 0.0, 0.0, 0.84)
+const LANE_EDGE_COLOR := Color(1.0, 1.0, 1.0, 0.95)
+const LANE_EDGE_WIDTH := 5.0
 
 const MOUSE_POINTER := 1000
 const KEY_POINTER_BASE := 2000
@@ -143,7 +140,8 @@ var _glow_tex: Texture2D
 var _note_scene: PackedScene
 var _note_pool: Array = []
 var _pads: Array = []
-var _lane_stripes: Array = []
+var _lane_polys: Array = []
+var _lane_lines: Array = []
 var _hit_line: ColorRect
 var _hit_line_glow: ColorRect
 var _all_tails: Array = []
@@ -405,23 +403,32 @@ func _vibrate(ms: int) -> void:
 #  轨道 / 特效 / HUD 构建
 # ============================================================================
 func _build_lanes() -> void:
-	# 原版轨道算法：4 轨 × 3 条竖向色带（黑 85% / 白 72% / 黑 85%），色带只占轨道宽度的 25%
+	# 还原原版轨道：4 条整宽黑色轨道多边形 + 5 条白色边界线（0.24 透视收窄）
 	for i in range(LANES):
-		for si in range(LANE_STRIPES):
-			var stripe := Polygon2D.new()
-			stripe.name = "Lane%dStripe%d" % [i, si]
-			stripe.color = LANE_STRIPE_COLORS[si]
-			stripe.antialiased = true
-			stripe.z_index = -100
-			_lane_layer.add_child(stripe)
-			_lane_stripes.append(stripe)
+		var poly := Polygon2D.new()
+		poly.name = "Lane%d" % i
+		poly.color = LANE_FILL_COLOR
+		poly.antialiased = true
+		poly.z_index = 0
+		_lane_layer.add_child(poly)
+		_lane_polys.append(poly)
+	for i in range(LANES + 1):
+		var line := Line2D.new()
+		line.name = "LaneEdge%d" % i
+		line.width = _px(LANE_EDGE_WIDTH)
+		line.default_color = LANE_EDGE_COLOR
+		line.antialiased = true
+		line.joint_mode = Line2D.LINE_JOINT_SHARP
+		line.z_index = 0
+		_lane_layer.add_child(line)
+		_lane_lines.append(line)
 
-	# 原版判定盘贴图（白环+黑环），用轨道色调制白色部分
+	# 原版判定盘：黑白云盘，不换色
 	for i in range(LANES):
 		var pad := Sprite2D.new()
 		pad.name = "Pad%d" % i
 		pad.texture = _pad_idle
-		pad.modulate = LANE_COLORS[i]
+		pad.modulate = Color(1, 1, 1, 1)
 		pad.z_index = 0
 		_lane_layer.add_child(pad)
 		_pads.append(pad)
@@ -430,14 +437,14 @@ func _build_lanes() -> void:
 	_hit_line_glow.name = "HitGlow"
 	_hit_line_glow.color = Color(1, 1, 1, 0.0)
 	_hit_line_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line_glow.z_index = 1
+	_hit_line_glow.z_index = 0
 	_lane_layer.add_child(_hit_line_glow)
 
 	_hit_line = ColorRect.new()
 	_hit_line.name = "HitLine"
-	_hit_line.color = Color(1, 1, 1, 0.16)
+	_hit_line.color = Color(1, 1, 1, 0.10)
 	_hit_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_line.z_index = 1
+	_hit_line.z_index = 0
 	_lane_layer.add_child(_hit_line)
 
 
@@ -446,8 +453,9 @@ func _build_effects() -> void:
 		var s := Sprite2D.new()
 		s.texture = _flame_tex[i % _flame_tex.size()] if not _flame_tex.is_empty() else null
 		s.visible = false
-		s.z_index = 12
-		_effect_layer.add_child(s)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		s.z_index = 0
+		_lane_layer.add_child(s)
 		_flames.append(s)
 		_flame_age.append(-1.0)
 		_flame_lane.append(0)
@@ -487,50 +495,50 @@ func _build_hud() -> void:
 		_hud.add_child(r)
 		_miss_edges.append(r)
 
-	_score_cap = _mk_label("SCORE", 16, Color("#7fd6ff"), 3)
+	_score_cap = _mk_label("SCORE", 11, Color("#7fd6ff"), 2)
 	_score_cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_score_cap)
-	_score_label = _mk_label("0000000", 36, Color("#ffffff"), 8)
+	_score_label = _mk_label("0000000", 22, Color("#ffffff"), 5)
 	_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_score_label)
-	_time_label = _mk_label("0:00", 18, Color("#a9c1e0"), 4)
+	_time_label = _mk_label("0:00", 11, Color("#a9c1e0"), 3)
 	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_time_label)
 
 	# 顶部中央：COMBO! + 数字
-	_combo_cap = _mk_label("COMBO!", 30, Color("#6fd6ff"), 8)
+	_combo_cap = _mk_label("COMBO!", 15, Color("#6fd6ff"), 4)
 	_hud.add_child(_combo_cap)
-	_combo_num = _mk_label("", 68, Color("#ffffff"), 14)
+	_combo_num = _mk_label("", 34, Color("#ffffff"), 7)
 	_hud.add_child(_combo_num)
 
 	# 倍率
-	_mult_label = _mk_label("", 44, Color("#ff5fb0"), 10)
+	_mult_label = _mk_label("", 22, Color("#ff5fb0"), 5)
 	_hud.add_child(_mult_label)
 
 	# MAX 准确率
-	_acc_cap = _mk_label("MAX", 22, Color("#ffe08a"), 6)
+	_acc_cap = _mk_label("MAX", 11, Color("#ffe08a"), 3)
 	_hud.add_child(_acc_cap)
-	_acc_label = _mk_label("100%", 46, Color("#c8efff"), 10)
+	_acc_label = _mk_label("100%", 22, Color("#c8efff"), 5)
 	_hud.add_child(_acc_label)
 
 	# FEVER 提示
-	_fever_banner = _mk_label("FEVER!!", 30, Color("#ffd75e"), 8, Color(0.25, 0.08, 0.0, 0.9))
+	_fever_banner = _mk_label("FEVER!!", 14, Color("#ffd75e"), 4, Color(0.25, 0.08, 0.0, 0.9))
 	_fever_banner.visible = false
 	_hud.add_child(_fever_banner)
 
 	# 倒计时
-	_countdown_label = _mk_label("", 150, Color("#ffffff"), 22)
+	_countdown_label = _mk_label("", 84, Color("#ffffff"), 14)
 	_hud.add_child(_countdown_label)
 
 	# 判定字：全屏只有一个，居中显示，每次打击原地刷新（PERFECT / GREAT / GOOD / MISS）
-	_center_pop = _mk_label("", 64, Color.WHITE, 14)
+	_center_pop = _mk_label("", 40, Color.WHITE, 8)
 	_center_pop.visible = false
 	_hud.add_child(_center_pop)
 
-	_title_label = _mk_label("", 16, Color("#9fb3d1"), 4)
+	_title_label = _mk_label("", 11, Color("#9fb3d1"), 3)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_title_label)
-	_hint_label = _mk_label("D F J K  ·  按住/上滑长条  ·  ESC 暂停", 14, Color("#6d7f99"), 3)
+	_hint_label = _mk_label("D F J K  ·  按住/上滑长条  ·  ESC 暂停", 10, Color("#6d7f99"), 2)
 	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_hud.add_child(_hint_label)
 
@@ -539,7 +547,7 @@ func _build_hud() -> void:
 	_pause_btn.text = "II"
 	_pause_btn.focus_mode = Control.FOCUS_NONE
 	_pause_btn.add_theme_font_override("font", _bold)
-	_pause_btn.add_theme_font_size_override("font_size", 24)
+	_pause_btn.add_theme_font_size_override("font_size", 16)
 	_pause_btn.add_theme_color_override("font_color", Color("#dff4ff"))
 	_pause_btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
 	_pause_btn.add_theme_color_override("font_pressed_color", Color("#8fe3ff"))
@@ -582,9 +590,9 @@ func _neon_button(text_value: String, primary: bool = false) -> Button:
 	b.custom_minimum_size = Vector2(380, 64)
 	b.add_theme_font_override("font", _bold)
 	b.add_theme_font_size_override("font_size", 25)
-	b.add_theme_color_override("font_color", Color("#f2f9ff"))
-	b.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	b.add_theme_color_override("font_pressed_color", Color("#bfeaff"))
+	b.add_theme_color_override("font_color", Color("#07161c"))
+	b.add_theme_color_override("font_hover_color", Color("#031014"))
+	b.add_theme_color_override("font_pressed_color", Color("#0b2630"))
 	var key := "cyan" if primary else "steel"
 	b.add_theme_stylebox_override("normal", _ui_sbox("btn_%s_normal.png" % key, 26))
 	b.add_theme_stylebox_override("hover", _ui_sbox("btn_%s_hover.png" % key, 26))
@@ -774,55 +782,55 @@ func _apply_layout() -> void:
 		if t != null:
 			_pads[i].scale = Vector2.ONE * (pad_d / float(t.get_width()))
 
-	# --- HUD 位置 ---
-	_score_cap.position = Vector2(_px(26), _px(10))
-	_score_cap.add_theme_font_size_override("font_size", int(_px(15)))
-	_score_label.position = Vector2(_px(26), _px(28))
-	_score_label.add_theme_font_size_override("font_size", int(_px(34)))
-	_time_label.position = Vector2(_px(26), _px(76))
-	_time_label.add_theme_font_size_override("font_size", int(_px(17)))
+	# --- HUD 位置（全部缩小，贴近原版紧凑 HUD） ---
+	_score_cap.position = Vector2(_px(26), _px(8))
+	_score_cap.add_theme_font_size_override("font_size", int(_px(11)))
+	_score_label.position = Vector2(_px(26), _px(20))
+	_score_label.add_theme_font_size_override("font_size", int(_px(23)))
+	_time_label.position = Vector2(_px(26), _px(52))
+	_time_label.add_theme_font_size_override("font_size", int(_px(11)))
 
 	_combo_cap.offset_left = 0
 	_combo_cap.offset_right = size.x
-	_combo_cap.offset_top = _px(6)
-	_combo_cap.offset_bottom = _px(42)
-	_combo_cap.add_theme_font_size_override("font_size", int(_px(28)))
+	_combo_cap.offset_top = _px(2)
+	_combo_cap.offset_bottom = _px(26)
+	_combo_cap.add_theme_font_size_override("font_size", int(_px(15)))
 	_combo_num.offset_left = 0
 	_combo_num.offset_right = size.x
-	_combo_num.offset_top = _px(34)
-	_combo_num.offset_bottom = _px(110)
-	_combo_num.add_theme_font_size_override("font_size", int(_px(64)))
-	_combo_num.pivot_offset = Vector2(size.x * 0.5, _px(38))
+	_combo_num.offset_top = _px(20)
+	_combo_num.offset_bottom = _px(66)
+	_combo_num.add_theme_font_size_override("font_size", int(_px(34)))
+	_combo_num.pivot_offset = Vector2(size.x * 0.5, _px(22))
 
 	_mult_label.offset_left = 0
 	_mult_label.offset_right = size.x
-	_mult_label.offset_top = _px(104)
-	_mult_label.offset_bottom = _px(158)
-	_mult_label.add_theme_font_size_override("font_size", int(_px(44)))
-	_mult_label.pivot_offset = Vector2(size.x * 0.5, _px(27))
+	_mult_label.offset_top = _px(62)
+	_mult_label.offset_bottom = _px(94)
+	_mult_label.add_theme_font_size_override("font_size", int(_px(22)))
+	_mult_label.pivot_offset = Vector2(size.x * 0.5, _px(14))
 
 	_acc_cap.offset_left = 0
 	_acc_cap.offset_right = size.x
-	_acc_cap.offset_top = _px(162)
-	_acc_cap.offset_bottom = _px(190)
-	_acc_cap.add_theme_font_size_override("font_size", int(_px(21)))
+	_acc_cap.offset_top = _px(96)
+	_acc_cap.offset_bottom = _px(114)
+	_acc_cap.add_theme_font_size_override("font_size", int(_px(11)))
 	_acc_label.offset_left = 0
 	_acc_label.offset_right = size.x
-	_acc_label.offset_top = _px(186)
-	_acc_label.offset_bottom = _px(244)
-	_acc_label.add_theme_font_size_override("font_size", int(_px(44)))
+	_acc_label.offset_top = _px(110)
+	_acc_label.offset_bottom = _px(144)
+	_acc_label.add_theme_font_size_override("font_size", int(_px(22)))
 
 	_fever_banner.offset_left = 0
 	_fever_banner.offset_right = size.x
-	_fever_banner.offset_top = _px(250)
-	_fever_banner.offset_bottom = _px(292)
-	_fever_banner.add_theme_font_size_override("font_size", int(_px(30)))
+	_fever_banner.offset_top = _px(146)
+	_fever_banner.offset_bottom = _px(172)
+	_fever_banner.add_theme_font_size_override("font_size", int(_px(14)))
 
 	_countdown_label.offset_left = 0
 	_countdown_label.offset_right = size.x
-	_countdown_label.offset_top = size.y * 0.30
-	_countdown_label.offset_bottom = size.y * 0.30 + _px(190)
-	_countdown_label.add_theme_font_size_override("font_size", int(_px(150)))
+	_countdown_label.offset_top = size.y * 0.32
+	_countdown_label.offset_bottom = size.y * 0.32 + _px(110)
+	_countdown_label.add_theme_font_size_override("font_size", int(_px(84)))
 
 	_pause_btn.anchor_left = 1.0
 	_pause_btn.anchor_right = 1.0
@@ -833,19 +841,19 @@ func _apply_layout() -> void:
 
 	_title_label.offset_left = _px(26)
 	_title_label.offset_right = size.x * 0.6
-	_title_label.offset_top = size.y - _px(52)
-	_title_label.offset_bottom = size.y - _px(28)
+	_title_label.offset_top = size.y - _px(42)
+	_title_label.offset_bottom = size.y - _px(24)
 	_hint_label.offset_left = _px(26)
 	_hint_label.offset_right = size.x * 0.6
-	_hint_label.offset_top = size.y - _px(28)
-	_hint_label.offset_bottom = size.y - _px(6)
+	_hint_label.offset_top = size.y - _px(24)
+	_hint_label.offset_bottom = size.y - _px(8)
 
 	_center_pop.offset_left = 0
 	_center_pop.offset_right = size.x
 	_center_pop.offset_top = size.y * 0.40
-	_center_pop.offset_bottom = size.y * 0.40 + _px(120.0)
-	_center_pop.add_theme_font_size_override("font_size", int(_px(64.0)))
-	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(52.0))
+	_center_pop.offset_bottom = size.y * 0.40 + _px(70.0)
+	_center_pop.add_theme_font_size_override("font_size", int(_px(40.0)))
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
 
 	var e := _px(26.0)
 	_miss_edges[0].position = Vector2(0, 0)
@@ -859,7 +867,7 @@ func _apply_layout() -> void:
 
 
 func _update_track_geometry() -> void:
-	if _lane_stripes.is_empty():
+	if _lane_polys.is_empty():
 		return
 	var h := size.y
 	var bottom := _track_width_at(h)
@@ -869,25 +877,27 @@ func _update_track_geometry() -> void:
 	for i in range(LANES):
 		var lane_t0 := float(i) / float(LANES)
 		var lane_t1 := float(i + 1) / float(LANES)
-		var center_t := (lane_t0 + lane_t1) * 0.5
-		var half_t := (lane_t1 - lane_t0) * LANE_STRIPE_SPAN * 0.5
-		var step_t := half_t * 2.0 / float(LANE_STRIPES)
-		for si in range(LANE_STRIPES):
-			var a := center_t - half_t + step_t * float(si)
-			var b := a + step_t
-			var poly: Polygon2D = _lane_stripes[i * LANE_STRIPES + si]
-			poly.polygon = PackedVector2Array([
-				Vector2(tleft + top * a, 0.0),
-				Vector2(tleft + top * b, 0.0),
-				Vector2(bleft + bottom * b, h),
-				Vector2(bleft + bottom * a, h),
-			])
+		var poly: Polygon2D = _lane_polys[i]
+		poly.polygon = PackedVector2Array([
+			Vector2(tleft + top * lane_t0, 0.0),
+			Vector2(tleft + top * lane_t1, 0.0),
+			Vector2(bleft + bottom * lane_t1, h),
+			Vector2(bleft + bottom * lane_t0, h),
+		])
+	for i in range(LANES + 1):
+		var t := float(i) / float(LANES)
+		var line: Line2D = _lane_lines[i]
+		line.width = _px(LANE_EDGE_WIDTH)
+		line.points = PackedVector2Array([
+			Vector2(tleft + top * t, 0.0),
+			Vector2(bleft + bottom * t, h),
+		])
 	var hy := _hit_y()
 	var w_hy := _track_width_at(hy)
-	_hit_line.position = Vector2(0.0, hy - _px(2.0))
-	_hit_line.size = Vector2(size.x, _px(4.0))
-	_hit_line_glow.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(9.0))
-	_hit_line_glow.size = Vector2(w_hy, _px(18.0))
+	_hit_line.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(1.5))
+	_hit_line.size = Vector2(w_hy, _px(3.0))
+	_hit_line_glow.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(8.0))
+	_hit_line_glow.size = Vector2(w_hy, _px(16.0))
 	for i in _pads.size():
 		_pads[i].position = _lane_point(hy, i)
 
@@ -1380,6 +1390,8 @@ func _spawn_note(n) -> Node2D:
 		_note_layer.add_child(node)
 	if node.has_method("set_note_texture"):
 		node.set_note_texture(_texture_for(n))
+	if node.has_method("set_mirror"):
+		node.set_mirror(int(n["lane"]) >= LANES / 2)
 	node.visible = true
 	return node
 
@@ -1461,6 +1473,8 @@ func _update_note_nodes() -> void:
 		nd.set_note_diameter(_lane_width_at(y) * 0.90)
 		if nd.has_method("set_note_texture"):
 			nd.set_note_texture(_texture_for(n))
+		if nd.has_method("set_mirror"):
+			nd.set_mirror(lane >= LANES / 2)
 		nd.visible = (y >= -20.0)
 		if float(n["hold"]) > 0.0:
 			var tail_len: float = float(n["hold"]) * speed
@@ -1493,13 +1507,12 @@ func _update_pads() -> void:
 		var fl: float = _flash[i]
 		var base := pad_d / maxf(1.0, float(_pads[i].texture.get_width())) if _pads[i].texture != null else 0.1
 		_pads[i].scale = Vector2.ONE * base * (1.0 + 0.07 * fl)
-		# 原版判定盘：轨道色调制白色环，按下时提亮
-		_pads[i].modulate = LANE_COLORS[i].darkened(0.08).lightened(0.30 * fl)
-	# 判定线闪光
+		# 原版判定盘保持黑白原色，不随轨道换色
+		_pads[i].modulate = Color(1, 1, 1, 1)
+	# 判定线闪光（白色微光）
 	if _hit_line_glow != null:
-		var c: Color = LANE_COLORS[_hit_flash_lane]
-		_hit_line_glow.color = Color(c.r, c.g, c.b, 0.35 * _hit_flash)
-		_hit_line.modulate = Color(1, 1, 1, 1).lerp(Color(c.r, c.g, c.b, 1), _hit_flash)
+		_hit_line_glow.color = Color(1, 1, 1, 0.22 * _hit_flash)
+		_hit_line.modulate = Color(1, 1, 1, 1)
 
 
 # ============================================================================
@@ -1518,10 +1531,11 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	_flame_scale[idx] = pad_d * (1.05 if _fever_active else 0.86) / 256.0
+	_flame_scale[idx] = pad_d * (1.02 if _fever_active else 0.86) / 128.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
-	s.flip_h = (randi() % 2) == 0
+	s.flip_h = false
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -pad_d * 0.42)
 	s.visible = true
 
 
@@ -1550,7 +1564,7 @@ func _show_popup(text_value: String, color: Color) -> void:
 	_center_pop.visible = true
 	_center_pop.modulate.a = 1.0
 	_center_pop_life = _center_pop_max
-	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(52.0))
+	_center_pop.pivot_offset = Vector2(size.x * 0.5, _px(30.0))
 
 
 func _update_effects(delta: float) -> void:
@@ -1570,9 +1584,9 @@ func _update_effects(delta: float) -> void:
 		s.texture = _flame_tex[fr]
 		var lane: int = _flame_lane[i]
 		var hy := _hit_y()
-		var sc: float = _flame_scale[i] * (1.0 + 0.10 * float(fr))
+		var sc: float = _flame_scale[i] * (1.0 + 0.06 * float(fr))
 		s.scale = Vector2(sc, sc)
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (0.42 + 0.04 * float(fr)))
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -pad_d * (0.42 + 0.05 * float(fr)))
 		var a := 1.0 if age < _flame_dur * 0.65 else clampf(1.0 - (age - _flame_dur * 0.65) / (_flame_dur * 0.35), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
@@ -1646,12 +1660,12 @@ func _update_hud() -> void:
 		_countdown_label.text = str(clampi(num, 1, 3))
 		var frac: float = (-_song_time) - floor(-_song_time + 0.0001) + 0.0001
 		_countdown_label.modulate.a = clampf(frac * 1.6, 0.25, 1.0)
-		var base_sz := int(_px(150.0)) * (1.0 + 0.18 * (1.0 - frac))
+		var base_sz := int(_px(84.0)) * (1.0 + 0.18 * (1.0 - frac))
 		_countdown_label.add_theme_font_size_override("font_size", base_sz)
 	elif _started and _song_time < 0.55:
 		_countdown_label.visible = true
 		_countdown_label.text = "GO!"
-		_countdown_label.add_theme_font_size_override("font_size", int(_px(140.0)))
+		_countdown_label.add_theme_font_size_override("font_size", int(_px(76.0)))
 		_countdown_label.modulate.a = clampf(1.0 - (_song_time - 0.05) / 0.5, 0.0, 1.0)
 		_countdown_label.add_theme_color_override("font_color", Color("#7ff0ff"))
 	else:

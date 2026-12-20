@@ -24,7 +24,7 @@ const STAR_COLORS := {
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(360, 188)
+	custom_minimum_size = Vector2(360, 150)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_font_bold = load("res://assets/fonts/NotoSansSC-Bold.otf")
 	_font_reg = load("res://assets/fonts/NotoSansSC-Regular.otf")
@@ -47,14 +47,14 @@ func setup(entry: Dictionary, best: Dictionary = {}) -> void:
 func _style_tex(name: String, tint: Color = Color(1, 1, 1, 1)) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
 	sb.texture = load("res://assets/ui/" + name)
-	sb.texture_margin_left = 34.0
-	sb.texture_margin_right = 34.0
-	sb.texture_margin_top = 34.0
-	sb.texture_margin_bottom = 34.0
-	sb.content_margin_left = 40.0
-	sb.content_margin_right = 34.0
-	sb.content_margin_top = 38.0
-	sb.content_margin_bottom = 26.0
+	sb.texture_margin_left = 26.0
+	sb.texture_margin_right = 26.0
+	sb.texture_margin_top = 26.0
+	sb.texture_margin_bottom = 26.0
+	sb.content_margin_left = 38.0
+	sb.content_margin_right = 28.0
+	sb.content_margin_top = 24.0
+	sb.content_margin_bottom = 18.0
 	sb.modulate_color = tint
 	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
 	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
@@ -94,34 +94,35 @@ func _apply() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.anchor_top = 0.0
 	bar.anchor_bottom = 1.0
-	bar.offset_left = 14
-	bar.offset_right = 21
-	bar.offset_top = 20
-	bar.offset_bottom = -20
+	bar.offset_left = 13
+	bar.offset_right = 20
+	bar.offset_top = 18
+	bar.offset_bottom = -18
 	add_child(bar)
 	var m := MarginContainer.new()
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.add_theme_constant_override("margin_left", 44)
-	m.add_theme_constant_override("margin_right", 30)
-	m.add_theme_constant_override("margin_top", 38)
-	m.add_theme_constant_override("margin_bottom", 16)
+	m.add_theme_constant_override("margin_left", 42)
+	m.add_theme_constant_override("margin_right", 28)
+	m.add_theme_constant_override("margin_top", 20)
+	m.add_theme_constant_override("margin_bottom", 14)
 	add_child(m)
 	m.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var v := VBoxContainer.new()
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.add_theme_constant_override("separation", 4)
 	m.add_child(v)
 
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.add_child(top)
-	var name_l := _mk(_diff_name, 24, Color("#f2f8ff"), true)
+	var name_l := _mk(_diff_name, 25, Color("#f4fff6"), true)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	top.add_child(name_l)
-	var lv := _mk("Lv.%d" % stars, 20, c, true)
+	var lv := _mk("Lv.%d" % stars, 21, c, true)
 	top.add_child(lv)
 
 	var star_text := ""
@@ -130,13 +131,7 @@ func _apply() -> void:
 	var stars_l := _mk(star_text, 24, Color("#ffd75e"), false)
 	v.add_child(stars_l)
 
-	var info := _mk("%d 音符  ·  OD %.1f" % [_notes_count, _od], 16, Color("#9db8d9"), false)
-	v.add_child(info)
-
-	var best_text := "尚未挑战"
-	var best_col := Color("#6d86a6")
 	if not _best.is_empty():
-		best_text = "最佳 %07d   %s" % [int(_best.get("score", 0)), str(_best.get("grade", ""))]
-		best_col = Color("#8ef7c6")
-	var best_l := _mk(best_text, 17, best_col, true)
-	v.add_child(best_l)
+		var best_text := "最佳 %07d  %s" % [int(_best.get("score", 0)), str(_best.get("grade", ""))]
+		var best_l := _mk(best_text, 18, Color("#8dff5c"), true)
+		v.add_child(best_l)
