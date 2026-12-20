@@ -888,7 +888,7 @@ func _build_pet() -> void:
 	var center := CenterContainer.new()
 	root.add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = 100
+	center.offset_top = 92
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 16)
@@ -907,7 +907,7 @@ func _build_pet() -> void:
 
 func _make_pet_card(pid: String, pname: String, kind: String, desc: String, accent: Color) -> PanelContainer:
 	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(430, 470)
+	card.custom_minimum_size = Vector2(430, 438)
 	card.add_theme_stylebox_override("panel", _sbox("card.png", 34, 34, 34, 34))
 	var mc := MarginContainer.new()
 	mc.add_theme_constant_override("margin_left", 24)
@@ -923,7 +923,7 @@ func _make_pet_card(pid: String, pname: String, kind: String, desc: String, acce
 	img.texture = load(PET_DIR + pid + ".png")
 	img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img.custom_minimum_size = Vector2(300, 310)
+	img.custom_minimum_size = Vector2(280, 265)
 	img.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(img)
 	var name_l := _label("%s  ·  %s" % [pname, kind], 30, accent, true)
