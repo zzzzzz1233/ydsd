@@ -1557,15 +1557,15 @@ func _spawn_flame(lane: int) -> void:
 	_flame_age[idx] = 0.0
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
-	# 320x460 立体粒子光焰：底部完整圆形光座（直径 240px）与判定盘圆形贴图重合，光柱向上喷发
-	_flame_scale[idx] = pad_d * (1.16 if _fever_active else 1.06) / 240.0
+	# 360x520 原版风能量特效：底部完整圆形光座（直径 260px）与判定盘重合，光柱/光带向上喷发
+	_flame_scale[idx] = pad_d * (1.16 if _fever_active else 1.06) / 260.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
 	s.scale = Vector2(_flame_scale[idx], _flame_scale[idx])
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -96.0 * _flame_scale[idx])
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -112.0 * _flame_scale[idx])
 	s.visible = true
-	_spawn_sparks(lane, 54 if _fever_active else 40)
+	_spawn_sparks(lane, 34 if _fever_active else 24)
 
 
 func _spawn_sparks(lane: int, count: int) -> void:
@@ -1598,7 +1598,7 @@ func _spawn_sparks(lane: int, count: int) -> void:
 		_spark_vel[idx] = Vector2(
 			randf_range(-0.50, 0.50) * pad_d,
 			randf_range(-2.45, -0.95) * pad_d)
-		_spark_scale[idx] = randf_range(0.09, 0.34) * pad_d / 64.0
+		_spark_scale[idx] = randf_range(0.07, 0.24) * pad_d / 64.0
 		_spark_alpha[idx] = randf_range(0.55, 1.0)
 		_spark_phase[idx] = randf() * TAU
 		var c: Color = palette[randi() % palette.size()]
@@ -1684,7 +1684,7 @@ func _update_effects(delta: float) -> void:
 		var sc: float = _flame_scale[i] * (1.0 + 0.035 * float(fr))
 		s.scale = Vector2(sc, sc)
 		# 以圆形光座圆心为锚点缩放/上浮，光座始终与判定盘重合
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -96.0 * sc - pad_d * 0.02 * float(fr))
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -112.0 * sc - pad_d * 0.015 * float(fr))
 		var a := 1.0 if age < _flame_dur * 0.60 else clampf(1.0 - (age - _flame_dur * 0.60) / (_flame_dur * 0.40), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕
