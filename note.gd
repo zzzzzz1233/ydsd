@@ -13,6 +13,7 @@ var _diameter := 80.0
 
 func _ready() -> void:
 	_body = $Body
+	_body.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_body.texture = note_texture
 	_body.flip_h = mirror
 	_apply_size()

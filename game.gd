@@ -31,7 +31,8 @@ const MULT_X3 := 25
 const MULT_X4 := 40
 const FINISH_TAIL := 2.5
 const LANE_HYST := 0.14          # 滑轨换轨滞回（占轨道宽度的比例）
-const PAD_SIZE_RATIO := 1.05
+const PAD_SIZE_RATIO := 0.86
+const LANE_TOP_ALPHA := 0.16
 # 乐动时代原版轨道条：每轨 3 条并列竖带「黑-白-黑」
 # 参考实机截图比例：条带占轨距约 46%，黑:白:黑 ≈ 2.15:1:2.15，轨与轨之间露出背景
 const LANE_STRIPES := 3
@@ -424,7 +425,7 @@ func _build_lanes() -> void:
 		for si in range(LANE_STRIPES):
 			var stripe := Polygon2D.new()
 			stripe.name = "Lane%dStripe%d" % [i, si]
-			stripe.color = LANE_STRIPE_COLORS[si]
+			stripe.color = Color(1, 1, 1, 1)
 			stripe.antialiased = true
 			stripe.z_index = 0
 			_lane_layer.add_child(stripe)
@@ -435,6 +436,7 @@ func _build_lanes() -> void:
 		var pad := Sprite2D.new()
 		pad.name = "Pad%d" % i
 		pad.texture = _pad_idle
+		pad.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pad.modulate = Color(1, 1, 1, 1)
 		pad.z_index = 1
 		_lane_layer.add_child(pad)
@@ -464,7 +466,7 @@ func _build_effects() -> void:
 		var s := Sprite2D.new()
 		s.texture = _flame_tex[i % _flame_tex.size()] if not _flame_tex.is_empty() else null
 		s.visible = false
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		# 与判定盘同层但后加入 => 半透明光焰覆盖在判定盘之上，仍在音符层之下
 		s.z_index = 1
 		_lane_layer.add_child(s)
@@ -486,7 +488,7 @@ func _build_effects() -> void:
 		var sp := Sprite2D.new()
 		sp.texture = _spark_tex
 		sp.visible = false
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		sp.z_index = 0
 		_effect_layer.add_child(sp)
 		_sparks.append(sp)
@@ -921,6 +923,10 @@ func _update_track_geometry() -> void:
 				Vector2(bleft + bottom * b, h),
 				Vector2(bleft + bottom * a, h),
 			])
+			var bc: Color = LANE_STRIPE_COLORS[si]
+			var top_c := Color(bc.r, bc.g, bc.b, bc.a * LANE_TOP_ALPHA)
+			var bot_c := Color(bc.r, bc.g, bc.b, bc.a)
+			poly.vertex_colors = PackedColorArray([top_c, top_c, bot_c, bot_c])
 	var hy := _hit_y()
 	var w_hy := _track_width_at(hy)
 	_hit_line.position = Vector2(size.x * 0.5 - w_hy * 0.5, hy - _px(1.5))
@@ -1558,14 +1564,14 @@ func _spawn_flame(lane: int) -> void:
 	_flame_lane[idx] = lane
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
 	# 360x520 原版风能量特效：底部完整圆形光座（直径 260px）与判定盘重合，光柱/光带向上喷发
-	_flame_scale[idx] = pad_d * (1.16 if _fever_active else 1.06) / 260.0
+	_flame_scale[idx] = pad_d * (1.12 if _fever_active else 1.04) / 390.0
 	var s: Sprite2D = _flames[idx]
 	s.texture = _flame_tex[0]
 	s.flip_h = false
 	s.scale = Vector2(_flame_scale[idx], _flame_scale[idx])
-	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -112.0 * _flame_scale[idx])
+	s.position = _lane_point(_hit_y(), lane) + Vector2(0.0, -168.0 * _flame_scale[idx])
 	s.visible = true
-	_spawn_sparks(lane, 34 if _fever_active else 24)
+	_spawn_sparks(lane, 42 if _fever_active else 30)
 
 
 func _spawn_sparks(lane: int, count: int) -> void:
@@ -1585,20 +1591,26 @@ func _spawn_sparks(lane: int, count: int) -> void:
 		_spark_age[idx] = 0.0
 		_spark_life[idx] = randf_range(0.46, 0.95)
 		var soff: Vector2
-		if randf() < 0.62:
-			# 从整个圆形光座面内随机升起
+		var mode := randf()
+		if mode < 0.42:
+			# 整个圆盘面内（含下半部分）随机升起的光粒
 			var ang := randf() * TAU
-			var rr := sqrt(randf()) * 0.30 * pad_d
-			soff = Vector2(cos(ang) * rr, sin(ang) * rr * 0.86)
+			var rr := sqrt(randf()) * 0.44 * pad_d
+			soff = Vector2(cos(ang) * rr, sin(ang) * rr)
+		elif mode < 0.70:
+			# 贴合判定盘整圈圆周的粒子（上下左右都覆盖）
+			var ang2 := randf() * TAU
+			var rr2 := randf_range(0.39, 0.49) * pad_d
+			soff = Vector2(cos(ang2) * rr2, sin(ang2) * rr2)
 		else:
 			# 光柱中段已有悬停光粒
 			var hh := randf()
-			soff = Vector2(randf_range(-0.38, 0.38) * pad_d * (1.0 - 0.42 * hh), -hh * 1.15 * pad_d)
+			soff = Vector2(randf_range(-0.34, 0.34) * pad_d * (1.0 - 0.42 * hh), -hh * 1.25 * pad_d)
 		_spark_pos[idx] = center + soff
 		_spark_vel[idx] = Vector2(
 			randf_range(-0.50, 0.50) * pad_d,
 			randf_range(-2.45, -0.95) * pad_d)
-		_spark_scale[idx] = randf_range(0.07, 0.24) * pad_d / 64.0
+		_spark_scale[idx] = randf_range(0.07, 0.24) * pad_d / 128.0
 		_spark_alpha[idx] = randf_range(0.55, 1.0)
 		_spark_phase[idx] = randf() * TAU
 		var c: Color = palette[randi() % palette.size()]
@@ -1684,7 +1696,7 @@ func _update_effects(delta: float) -> void:
 		var sc: float = _flame_scale[i] * (1.0 + 0.035 * float(fr))
 		s.scale = Vector2(sc, sc)
 		# 以圆形光座圆心为锚点缩放/上浮，光座始终与判定盘重合
-		s.position = _lane_point(hy, lane) + Vector2(0.0, -112.0 * sc - pad_d * 0.015 * float(fr))
+		s.position = _lane_point(hy, lane) + Vector2(0.0, -168.0 * sc - pad_d * 0.012 * float(fr))
 		var a := 1.0 if age < _flame_dur * 0.60 else clampf(1.0 - (age - _flame_dur * 0.60) / (_flame_dur * 0.40), 0.0, 1.0)
 		s.modulate = Color(1, 1, 1, a)
 	# 光晕

@@ -21,8 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FX = os.path.join(ROOT, "assets", "fx")
 os.makedirs(FX, exist_ok=True)
 
-S = 2
+S = 3
 W, H = 360, 520
+OUT_SCALE = 1.5
 W2, H2 = W * S, H * S
 CX = 180.0 * S
 BY = 372.0 * S      # 光座圆心（对应判定盘圆心）
@@ -92,16 +93,22 @@ def make_frame(fi):
     col_g = 222.0 + 28.0 * col_hot - 6.0 * green_edge
     col_b = 78.0 + 108.0 * col_hot - 10.0 * green_edge
 
-    # ============ 2) 底部仅保留极淡的火焰根部（去掉绿色光环和整圈光晕） ============
-    disc = 1.0 - smoothstep(0.34, 0.72, rr)
-    inner_glow = np.exp(-(rr / 0.48) ** 2)
-    base_a = np.clip(disc * inner_glow * 0.10 * (0.95 + 0.05 * math.sin(fi * 1.3)), 0.0, 0.12)
+    # ============ 2) 贴合整个判定盘圆环的细亮环 + 极淡根部光（无绿色、无大范围光晕） ============
+    # 细亮环正好压在判定盘外圈上：上下左右整圈都有特效
+    ring = np.exp(-((rr - 0.98) / 0.034) ** 2)
+    ring_glow = np.exp(-((rr - 0.96) / 0.095) ** 2) * 0.16
+    # 环上 5 帧缓慢流动的亮段，让圆环有动态呼吸感
+    ang = np.arctan2((yy - BY) / RY, (xx - CX) / RX)
+    flow = 0.80 + 0.20 * np.sin(ang * 3.0 + fi * 1.26)
+    disc = 1.0 - smoothstep(0.55, 0.90, rr)
+    inner_glow = np.exp(-(rr / 0.58) ** 2)
+    base_a = np.clip(disc * inner_glow * 0.10 + ring * 0.92 * flow + ring_glow, 0.0, 0.92)
     base_green = np.zeros_like(base_a)
     green_band = base_green
-    hot = np.clip(inner_glow * 0.8, 0.0, 1.0)
+    hot = np.clip(ring * 0.55 + inner_glow * 0.35, 0.0, 1.0)
     base_r = np.full_like(base_a, 255.0)
-    base_g = 236.0 + 10.0 * hot
-    base_b = 158.0 + 46.0 * hot
+    base_g = 226.0 + 16.0 * hot
+    base_b = 124.0 + 88.0 * hot
 
     # ============ 3) 合成底层光柱 + 光座 ============
     # 光座优先，光柱叠在圆面及上方
@@ -190,14 +197,24 @@ def make_frame(fi):
         col = (255, 255, 224, alpha) if rng.random() < 0.6 else (255, 236, 132, alpha)
         dd.ellipse((x_c - rad, y_c - rad, x_c + rad, y_c + rad), fill=col)
     # 圆座上的亮点
-    for _ in range(32):
+    for _ in range(80):
         ang0 = rng.uniform(0, 2 * math.pi)
-        rr0 = math.sqrt(rng.random()) * 0.48
+        rr0 = math.sqrt(rng.random()) * 0.985
         x_c = CX + math.cos(ang0) * rr0 * RX
         y_c = BY + math.sin(ang0) * rr0 * RY
         rad = rng.uniform(0.8, 2.1) * S
         alpha = int(255 * rng.uniform(0.3, 0.78))
         dd.ellipse((x_c - rad, y_c - rad, x_c + rad, y_c + rad), fill=(255, 255, 230, alpha))
+    # 贴合圆环整圈的细小光粒（下半圈同样有闪光）
+    for _ in range(120):
+        ang0 = rng.uniform(0, 2 * math.pi)
+        rr0 = rng.uniform(0.955, 1.02)
+        x_c = CX + math.cos(ang0) * rr0 * RX
+        y_c = BY + math.sin(ang0) * rr0 * RY
+        rad = rng.uniform(1.0, 2.4) * S
+        alpha = int(255 * rng.uniform(0.55, 1.0))
+        col2 = (255, 255, 236, alpha) if rng.random() < 0.65 else (255, 238, 150, alpha)
+        dd.ellipse((x_c - rad, y_c - rad, x_c + rad, y_c + rad), fill=col2)
     # 少量星芒
     for _ in range(8):
         hh = rng.random() * 0.9
@@ -213,14 +230,14 @@ def make_frame(fi):
     img.alpha_composite(dots_glow)
     img.alpha_composite(dots)
 
-    return img.resize((W, H), Image.LANCZOS)
+    return img.resize((int(W * OUT_SCALE), int(H * OUT_SCALE)), Image.LANCZOS)
 
 
 for fi in range(5):
     make_frame(fi).save(os.path.join(FX, "flame_%d.png" % fi))
 
 # 柔光粒子贴图（动态粒子池）
-PS = 64
+PS = 128
 yy, xx = np.mgrid[0:PS, 0:PS].astype(np.float32)
 r = np.sqrt((xx - (PS - 1) / 2.0) ** 2 + (yy - (PS - 1) / 2.0) ** 2) / (PS * 0.5)
 core = np.exp(-(r * 3.2) ** 2)
@@ -233,4 +250,17 @@ rgba[..., 1] = np.clip(234 + 21 * core, 0, 255).astype(np.uint8)
 rgba[..., 2] = np.clip(132 + 123 * core, 0, 255).astype(np.uint8)
 rgba[..., 3] = (a * 255).astype(np.uint8)
 Image.fromarray(rgba, "RGBA").save(os.path.join(FX, "spark.png"))
+
+# 命中柔光（512 高清径向渐变，无硬边）
+GS = 512
+gy, gx = np.mgrid[0:GS, 0:GS].astype(np.float32)
+gr = np.sqrt((gx - (GS - 1) / 2.0) ** 2 + (gy - (GS - 1) / 2.0) ** 2) / (GS * 0.5)
+ga = np.clip(1.0 - gr, 0.0, 1.0) ** 2.2
+garr = np.zeros((GS, GS, 4), dtype=np.uint8)
+garr[..., 0] = 255
+garr[..., 1] = 255
+garr[..., 2] = 255
+garr[..., 3] = (ga * 255).astype(np.uint8)
+Image.fromarray(garr, "RGBA").save(os.path.join(FX, "glow.png"))
+
 print("original-style energy vortex flame (5 frames, 360x520) + spark generated ->", FX)
