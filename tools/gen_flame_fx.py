@@ -72,7 +72,7 @@ def make_frame(fi):
     h = np.clip((BY - yy) / (BY - TOP), 0.0, 1.0)
     above = (yy <= BY + RY * 0.05).astype(np.float32)
     sway = 0.06 * np.sin(h * 5.0 + phase) + 0.03 * np.sin(h * 10.5 - phase * 1.3)
-    rx_y = RX * (0.70 + 0.32 * np.clip(1.0 - h, 0.0, 1.0) ** 0.55)
+    rx_y = RX * (0.64 + 0.34 * np.clip(1.0 - h, 0.0, 1.0) ** 0.55)
     u = (xx - CX) / rx_y - sway * (1.0 - h * 0.4)
 
     body_edge = 1.0 - smoothstep(0.50, 1.02, np.abs(u))
@@ -82,35 +82,26 @@ def make_frame(fi):
     vfade = (0.28 + 0.72 * np.clip(1.0 - h, 0.0, 1.0) ** 0.72) * (1.0 - smoothstep(0.86, 1.0, h))
     col_a = body_edge * wisps * vfade * above * 0.82
     # 中下部更亮一些
-    lower = np.exp(-(h / 0.34) ** 2) * (1.0 - smoothstep(0.55, 1.02, np.abs(u)))
-    col_a = np.clip(col_a + lower * 0.40 * above, 0.0, 0.88)
+    lower = np.exp(-((h - 0.10) / 0.26) ** 2) * (1.0 - smoothstep(0.55, 1.02, np.abs(u)))
+    col_a = np.clip(col_a + lower * 0.18 * above, 0.0, 0.82)
 
     # 颜色：外缘偏浅黄绿，内部暖金黄
     green_edge = smoothstep(0.30, 0.95, np.abs(u)) * above
     col_hot = np.clip(np.exp(-(np.abs(u) / 0.62) ** 2) * (1.0 - h) ** 1.15 * 1.25, 0.0, 1.0)
-    col_r = 232.0 + 20.0 * col_hot - 10.0 * green_edge
-    col_g = 226.0 + 24.0 * col_hot + 12.0 * green_edge
-    col_b = 46.0 + 112.0 * col_hot + 36.0 * green_edge
+    col_r = 250.0 + 5.0 * col_hot
+    col_g = 222.0 + 28.0 * col_hot - 6.0 * green_edge
+    col_b = 78.0 + 108.0 * col_hot - 10.0 * green_edge
 
-    # ============ 2) 圆形光座（完整正圆，与判定盘重合） ============
-    disc = 1.0 - smoothstep(0.86, 1.04, rr)
-    # 内圈柔光 + 外缘亮环
-    inner_glow = np.exp(-(rr / 0.78) ** 2)
-    rim = np.exp(-((rr - 0.955) / 0.045) ** 2)
-    rim_wide = np.exp(-((rr - 0.94) / 0.11) ** 2)
-    base_a = np.clip(
-        disc * (0.16 + 0.26 * inner_glow) * (0.92 + 0.08 * math.sin(fi * 1.3))
-        + rim * 0.96 + rim_wide * 0.36, 0.0, 0.98)
-    # 底部外圈黄绿色光环（参考图里圆座外缘的荧光绿圈）
-    ang = np.arctan2((yy - BY) / RY, (xx - CX) / RX)
-    green_band = (np.exp(-((rr - 0.90) / 0.070) ** 2)
-                  * (0.45 + 0.55 * np.clip(np.sin(ang + 0.55 + fi * 0.25), 0.0, 1.0)))
-    base_green = np.clip(green_band * 0.74, 0.0, 0.80)
-
-    hot = np.clip(np.exp(-(rr / 0.52) ** 2) * 0.9 + rim * 0.55, 0.0, 1.0)
-    base_r = 255.0 - 12.0 * base_green
-    base_g = 232.0 + 10.0 * hot + 12.0 * base_green
-    base_b = 108.0 + 96.0 * hot - 18.0 * base_green
+    # ============ 2) 底部仅保留极淡的火焰根部（去掉绿色光环和整圈光晕） ============
+    disc = 1.0 - smoothstep(0.34, 0.72, rr)
+    inner_glow = np.exp(-(rr / 0.48) ** 2)
+    base_a = np.clip(disc * inner_glow * 0.10 * (0.95 + 0.05 * math.sin(fi * 1.3)), 0.0, 0.12)
+    base_green = np.zeros_like(base_a)
+    green_band = base_green
+    hot = np.clip(inner_glow * 0.8, 0.0, 1.0)
+    base_r = np.full_like(base_a, 255.0)
+    base_g = 236.0 + 10.0 * hot
+    base_b = 158.0 + 46.0 * hot
 
     # ============ 3) 合成底层光柱 + 光座 ============
     # 光座优先，光柱叠在圆面及上方
@@ -119,11 +110,6 @@ def make_frame(fi):
     r = col_r * (1.0 - wa) + base_r * wa
     g = col_g * (1.0 - wa) + base_g * wa
     b = col_b * (1.0 - wa) + base_b * wa
-    # 圆座外圈明显的荧光黄绿环
-    gr = np.clip(base_green * 1.1, 0.0, 0.85)
-    r = r * (1.0 - gr) + 150.0 * gr
-    g = g * (1.0 - gr) + 255.0 * gr
-    b = b * (1.0 - gr) + 72.0 * gr
 
     rgba = np.zeros((H2, W2, 4), dtype=np.uint8)
     rgba[..., 0] = np.clip(r, 0, 255).astype(np.uint8)
@@ -135,8 +121,8 @@ def make_frame(fi):
     # ============ 4) 中央 S 形烟雾火带 ============
     smoke = line_layer()
     for k, (amp, kf, w, alpha, col) in enumerate([
-        (26, 1.0, 38, 0.86, (255, 222, 100)),
-        (15, 1.45, 22, 0.72, (255, 242, 164)),
+        (26, 1.0, 38, 0.82, (255, 224, 108)),
+        (15, 1.45, 22, 0.68, (255, 244, 178)),
     ]):
         pts = []
         for i in range(90):
@@ -167,25 +153,10 @@ def make_frame(fi):
             x = CX + amp * env * math.sin(hh * 8.2 + base_ph) \
                 + amp * 0.28 * math.sin(hh * 15.0 + base_ph * 0.7)
             pts.append((x, y))
-        col = (255, 228, 104) if i % 3 else (204, 238, 88)
+        col = (255, 230, 118) if i % 3 else (255, 246, 196)
         alpha = 0.42 + 0.48 * ((i * 13) % 4) / 3.0
         draw_glow_line(swirl, pts, wob, col, alpha, blur=2.8, glow_scale=4.2, glow_alpha=0.72)
 
-    # 底座外圈的大弧线（从圆环两侧甩出的光带）
-    for i, (a0, a1, lift, w, alpha) in enumerate([
-        (150, 395, 1.02, 9.0, 0.82),
-        (20, 190, 0.94, 7.5, 0.68),
-        (205, 330, 0.78, 5.0, 0.48),
-    ]):
-        pts = []
-        for k in range(60):
-            t = k / 59.0
-            ang = math.radians(a0 + (a1 - a0) * t + fi * 5.0)
-            rad = RX * (0.90 + 0.10 * math.sin(t * math.pi))
-            x = CX + math.cos(ang) * rad
-            y = BY - RY * 0.06 + math.sin(ang) * rad * 0.46 - lift * RY * 0.35 * math.sin(t * math.pi)
-            pts.append((x, y))
-        draw_glow_line(swirl, pts, w, (255, 230, 108), alpha, blur=3.8, glow_scale=4.6, glow_alpha=0.78)
     img.alpha_composite(swirl)
 
     # ============ 6) 竖向金色光束 ============
@@ -200,7 +171,7 @@ def make_frame(fi):
         w = 1.8 + (i % 3) * 0.9
         alpha = 0.46 + 0.42 * ((i * 0.71) % 1.0)
         draw_glow_line(rays, [(x0, y0), (x0 + math.sin(i) * 3.0, y1)], w,
-                       (255, 238, 120) if i % 2 else (214, 244, 96), alpha,
+                       (255, 238, 126) if i % 2 else (255, 248, 200), alpha,
                        blur=1.6, glow_scale=2.6, glow_alpha=0.4)
     img.alpha_composite(rays)
 
@@ -211,17 +182,17 @@ def make_frame(fi):
     for _ in range(170):
         hh = rng.random() ** 1.25 * 0.96
         y_c = BY - hh * (BY - TOP)
-        rx_c = RX * (0.60 + 0.42 * (1.0 - hh) ** 0.55) * 0.86
+        rx_c = RX * (0.64 + 0.34 * (1.0 - hh) ** 0.55) * 0.78
         cx_c = CX + math.sin(hh * 5.0 + phase) * RX * 0.04
         x_c = cx_c + rng.uniform(-1, 1) * rx_c
         rad = rng.uniform(0.8, 1.9) * S
         alpha = int(255 * rng.uniform(0.22, 0.68))
-        col = (255, 255, 224, alpha) if rng.random() < 0.5 else (255, 238, 140, alpha)
+        col = (255, 255, 224, alpha) if rng.random() < 0.6 else (255, 236, 132, alpha)
         dd.ellipse((x_c - rad, y_c - rad, x_c + rad, y_c + rad), fill=col)
     # 圆座上的亮点
-    for _ in range(60):
+    for _ in range(32):
         ang0 = rng.uniform(0, 2 * math.pi)
-        rr0 = math.sqrt(rng.random()) * 0.98
+        rr0 = math.sqrt(rng.random()) * 0.48
         x_c = CX + math.cos(ang0) * rr0 * RX
         y_c = BY + math.sin(ang0) * rr0 * RY
         rad = rng.uniform(0.8, 2.1) * S

@@ -1573,7 +1573,7 @@ func _spawn_sparks(lane: int, count: int) -> void:
 		return
 	var pad_d := _lane_width_at(_hit_y()) * PAD_SIZE_RATIO
 	var center := _lane_point(_hit_y(), lane)
-	var palette := [Color("#ffffff"), Color("#fff3a8"), Color("#ffd21a"), Color("#ffe666"), Color("#d8ff5a")]
+	var palette := [Color("#ffffff"), Color("#fff3a8"), Color("#ffd21a"), Color("#ffe666"), Color("#fffbe0")]
 	for k in count:
 		var idx := -1
 		for i in _sparks.size():
@@ -1588,12 +1588,12 @@ func _spawn_sparks(lane: int, count: int) -> void:
 		if randf() < 0.62:
 			# 从整个圆形光座面内随机升起
 			var ang := randf() * TAU
-			var rr := sqrt(randf()) * 0.46 * pad_d
+			var rr := sqrt(randf()) * 0.30 * pad_d
 			soff = Vector2(cos(ang) * rr, sin(ang) * rr * 0.86)
 		else:
 			# 光柱中段已有悬停光粒
 			var hh := randf()
-			soff = Vector2(randf_range(-0.46, 0.46) * pad_d * (1.0 - 0.42 * hh), -hh * 1.15 * pad_d)
+			soff = Vector2(randf_range(-0.38, 0.38) * pad_d * (1.0 - 0.42 * hh), -hh * 1.15 * pad_d)
 		_spark_pos[idx] = center + soff
 		_spark_vel[idx] = Vector2(
 			randf_range(-0.50, 0.50) * pad_d,
